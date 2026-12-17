@@ -1,0 +1,26 @@
+/**
+ * Extension point for catalogs that ship outside the main dictionaryfile.
+ *
+ * Upstream adds a new language by editing `DICTS` in `./index.tsx`, which
+ * means every fork that only wants to contribute a translation has to touch
+ * the same hot spot and resolve a merge conflict on each language addition.
+ *
+ * Keeping the extra catalogs here lets a translation ship as a self-contained
+ * module: `./index.tsx` spreads `EXTRA_DICTS` into `DICTS`, and a locale can
+ * register itself without editing any upstream-owned file.
+ */
+import type { Lang } from "./languages";
+
+import { zhCN } from "./zhCN";
+import { zhCN_AMBIENT } from "../ambient/ui/stringsZhCN";
+import { ACCESSORIES_STRINGS_ZH_CN } from "./accessoriesZhCN";
+
+const zhCNStrings: Record<string, string> = {
+  ...zhCN,
+  ...zhCN_AMBIENT,
+  ...ACCESSORIES_STRINGS_ZH_CN,
+};
+
+export const EXTRA_DICTS: Partial<Record<Lang, Record<string, string>>> = {
+  "zh-CN": zhCNStrings,
+};
