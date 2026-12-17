@@ -23,6 +23,6 @@ const zhCNStrings: Record<string, string> = {
   ...ACCESSORIES_STRINGS_ZH_CN,
 };
 
-export const EXTRA_DICTS: Partial<Record<Lang, Record<string, string>>> = {
+export const EXTRA_DICTS = {
   "zh-CN": zhCNStrings,
-};
+} satisfies Partial<Record<Lang, Record<string, string>>>;

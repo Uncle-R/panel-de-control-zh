@@ -1,4 +1,5 @@
 import type { Lang } from "../../../i18n";
+import { zhCN } from "./stringsZhCN";
 
 const es = {
   "hud2.editor.edit": "Editar",
@@ -1494,4 +1495,4 @@ const fr: typeof es = {
   "hud2.editor.shape.dial": "Cadran",
 };
 
-export const HUD_EDITOR_STRINGS: Record<Lang, Record<string, string>> = { es, en, it, de, "pt-BR": ptBR, fr };
+export const HUD_EDITOR_STRINGS: Record<Lang, Record<string, string>> = { es, en, it, de, "pt-BR": ptBR, fr, "zh-CN": zhCN };

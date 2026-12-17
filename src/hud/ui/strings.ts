@@ -1,4 +1,5 @@
 import type { Lang } from "../../i18n";
+import { zhCN } from "./stringsZhCN";
 
 const es = {
   "hud2.battery.charging": "Cargando",
@@ -540,4 +541,4 @@ const fr: typeof es = {
   "hud2.steamHudOn": "Le HUD de performances de Steam est aussi activé : vous verrez les deux.",
 };
 
-export const HUD_V2_STRINGS: Record<Lang, Record<string, string>> = { es, en, it, de, "pt-BR": ptBR, fr };
+export const HUD_V2_STRINGS: Record<Lang, Record<string, string>> = { es, en, it, de, "pt-BR": ptBR, fr, "zh-CN": zhCN };

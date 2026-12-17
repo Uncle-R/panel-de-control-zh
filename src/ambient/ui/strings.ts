@@ -1,5 +1,5 @@
 import type { Lang } from "../../i18n";
-import { zhCN_AMBIENT } from "./stringsZhCN";
+import { zhCN as zhCN_AMBIENT } from "./stringsZhCN";
 import { zhCN_AMBIENT_ADDITIONS } from "./stringsZhCNAdditions";
 
 const es = {
