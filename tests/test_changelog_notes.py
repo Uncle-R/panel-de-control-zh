@@ -18,6 +18,18 @@ def _run(tmp_path: Path, mode: str, changelog: str) -> subprocess.CompletedProce
     )
 
 
+def test_advisory_release_keeps_original_when_translation_missing(tmp_path):
+    (tmp_path / "CHANGELOG.md").write_text("## 1.2.3\n\n* New upstream feature.\n", encoding="utf-8")
+    for mode in ("--check", "--release-body"):
+        result = subprocess.run([sys.executable, str(SCRIPT), mode, "--allow-incomplete"],
+                                cwd=tmp_path, text=True, capture_output=True)
+        assert result.returncode == 0
+        assert "::warning::" in result.stdout + result.stderr
+        if mode == "--release-body":
+            assert "New upstream feature." in result.stdout
+            assert "原文" in result.stdout
+
+
 def test_check_accepts_separate_blocks_for_every_supported_language(tmp_path):
     changelog = """# Changelog
 

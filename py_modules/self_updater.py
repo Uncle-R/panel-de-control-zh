@@ -54,24 +54,20 @@ def _plugin_name() -> str:
     return str(_read_json(_plugin_dir() / "plugin.json").get("name", ""))
 
 
-_SEMVER = re.compile(r"(\d+)\.(\d+)\.(\d+)")
+_SEMVER = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:-zh\.([1-9]\d*))?")
 
 
 def _extract_semver(tag: str) -> str:
-    """Pull the X.Y.Z out of a release-please tag.
-
-    release-please tags are '<package>-v<semver>' (e.g. 'decky-colores-v0.14.0'),
-    and can also be plain 'v0.14.0' — so match the semver anywhere in the tag.
-    """
+    """Extract the upstream version and optional Chinese -zh.N revision."""
     m = _SEMVER.search(tag or "")
     return m.group(0) if m else ""
 
 
-def _norm(v: str) -> tuple[int, int, int]:
+def _norm(v: str) -> tuple[int, int, int, int]:
     m = _SEMVER.search(v or "")
     if not m:
-        return (0, 0, 0)
-    return (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        return (0, 0, 0, 0)
+    return tuple(int(part or 0) for part in m.groups())
 
 
 def _is_newer(latest: str, current: str) -> bool:

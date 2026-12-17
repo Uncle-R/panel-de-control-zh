@@ -92,20 +92,27 @@ def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     section = _top_section(pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8"))
     entries, unsupported = _bullets(section)
+    advisory = "--allow-incomplete" in sys.argv
     if mode == "--check":
         error = _validate(entries, unsupported)
         if error:
-            print(f"::error::{error}")
-            return 1
+            print(f"::{'warning' if advisory else 'error'}::{error}")
+            return 0 if advisory else 1
         print("CHANGELOG top section includes all seven languages.")
         return 0
 
     if mode == "--release-body":
         error = _validate(entries, unsupported)
         if error:
-            print(f"::error::{error}", file=sys.stderr)
-            return 1
+            print(f"::{'warning' if advisory else 'error'}::{error}", file=sys.stderr)
+            if not advisory:
+                return 1
         parts = []
+        if advisory and error:
+            parts.extend(("说明：本次更新日志译文可能未补齐，请以以下官方原文为准。", ""))
+        if advisory and not any(entries.values()):
+            parts.extend(section)
+            parts.append("")
         for language in _LANGUAGES:
             if entries[language]:
                 parts.extend((_HEADINGS[language], ""))

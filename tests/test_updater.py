@@ -89,6 +89,20 @@ def test_is_newer_basic(updater):
     assert updater._is_newer("1.0.0", "0.9.9") is True
 
 
+def test_chinese_revision_ordering(updater):
+    assert updater._extract_semver("zh-v0.111.0-zh.2") == "0.111.0-zh.2"
+    assert updater._is_newer("0.111.0-zh.1", "0.111.0")
+    assert updater._is_newer("0.111.0-zh.10", "0.111.0-zh.2")
+    assert updater._is_newer("0.112.0", "0.111.0-zh.99")
+    assert not updater._is_newer("0.111.0", "0.111.0-zh.1")
+    assert not updater._is_newer("0.111.0-zh.1", "0.111.0-zh.1")
+    notes = updater._release_notes([
+        _release("0.111.0-zh.1", "补译"),
+        _release("0.111.0", "原版"),
+    ], "0.111.0", "0.111.0-zh.1")
+    assert "补译" in notes and "原版" not in notes
+
+
 def test_is_newer_strips_v_prefix(updater):
     assert updater._is_newer("v0.2.0", "0.1.0") is True
     assert updater._is_newer("V1.2.3", "v1.2.2") is True

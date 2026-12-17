@@ -76,13 +76,31 @@ describe("Every supported translation catalog", () => {
   it("preserves the initial plugin name after the reported English preference is loaded", () => {
     window.localStorage.setItem(STORAGE_KEY, pluginTitleReport.savedLanguage);
     expect(i18n.translate("app.title")).toBe(pluginTitleReport.initialVisibleName);
-    expect(new Set(CATALOGS.map(([, catalog]) => catalog["app.title"])))
+    expect(new Set(CATALOGS.filter(([lang, catalog]) => lang !== "zh-CN" || catalog["app.title"] !== undefined).map(([, catalog]) => catalog["app.title"])))
       .toEqual(new Set([pluginTitleReport.initialVisibleName]));
   });
 
-  it.each(CATALOGS)("%s includes learned starting watts and FPS without dead reason copy", (_lang, catalog) => {
-    expect(placeholders(catalog["tdp.auto.learned_start"])).toEqual(["{fps}", "{watts}"]);
+  it.each(CATALOGS)("%s includes learned starting watts and FPS without dead reason copy", (lang, catalog) => {
+    if (lang !== "zh-CN" || catalog["tdp.auto.learned_start"] !== undefined) {
+      expect(placeholders(catalog["tdp.auto.learned_start"])).toEqual(["{fps}", "{watts}"]);
+    }
     expect(catalog["tdp.auto.status.above_target"]).toBeUndefined();
+  });
+
+  it("falls back to the merged English catalog for a missing Chinese key and formats it", () => {
+    const key = "tdp.auto.learned_start";
+    const chinese = DICTS["zh-CN"][key];
+    const english = DICTS.en[key];
+    try {
+      delete DICTS["zh-CN"][key];
+      DICTS.en[key] = "English fallback: {watts} W / {fps} FPS";
+      expect(i18n.translateForLang("zh-CN", key, { watts: 15, fps: 60 })).toBe("English fallback: 15 W / 60 FPS");
+      expect(i18n.translateForLang("zh-CN", "missing.test.key")).toBe("missing.test.key");
+    } finally {
+      if (chinese === undefined) delete DICTS["zh-CN"][key];
+      else DICTS["zh-CN"][key] = chinese;
+      DICTS.en[key] = english;
+    }
   });
 
   it("provides localized Steam performance status copy", () => {
@@ -197,12 +215,14 @@ describe("Every supported translation catalog", () => {
     });
   });
 
-  it.each(CATALOGS)("%s has exactly the Spanish keys", (_lang, catalog) => {
-    expect(Object.keys(catalog).sort()).toEqual(Object.keys(DICTS.es).sort());
+  it.each(CATALOGS)("%s has the expected Spanish keys (Chinese may be partial)", (lang, catalog) => {
+    const keys = Object.keys(catalog).sort();
+    expect(keys).toEqual(Object.keys(DICTS.es).filter((key) => lang !== "zh-CN" || key in catalog).sort());
   });
 
-  it.each(CATALOGS)("%s preserves every interpolation placeholder", (_lang, catalog) => {
+  it.each(CATALOGS)("%s preserves every interpolation placeholder", (lang, catalog) => {
     for (const key of Object.keys(DICTS.es)) {
+      if (lang === "zh-CN" && catalog[key] === undefined) continue;
       expect(placeholders(catalog[key] ?? ""), key).toEqual(placeholders(DICTS.es[key]));
     }
   });

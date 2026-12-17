@@ -860,9 +860,9 @@ const Dial: FC<{ piece: HudPiece; source: LiveSource; locale: string }> = ({ pie
 function batteryStatusText(battery: HudSnapshot["batteryDetail"], locale: string): string {
   const labels = HUD_V2_STRINGS[locale as keyof typeof HUD_V2_STRINGS] ?? HUD_V2_STRINGS.en;
   switch (battery?.status) {
-    case "Charging": return `⚡ ${labels["hud2.battery.charging"]}`;
-    case "Full": return `✓ ${labels["hud2.battery.full"]}`;
-    case "Not charging": return labels["hud2.battery.idle"];
+    case "Charging": return `⚡ ${labels["hud2.battery.charging"] ?? HUD_V2_STRINGS.en["hud2.battery.charging"]}`;
+    case "Full": return `✓ ${labels["hud2.battery.full"] ?? HUD_V2_STRINGS.en["hud2.battery.full"]}`;
+    case "Not charging": return labels["hud2.battery.idle"] ?? HUD_V2_STRINGS.en["hud2.battery.idle"];
     case "Discharging": {
       if (battery.seconds == null) return DASH;
       const { text, unit } = formatValue("battery_time", battery.seconds, locale);

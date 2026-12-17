@@ -78,6 +78,14 @@ def test_duplicate_release_skips(monkeypatch):
     assert values == {"ready": "false"}
 
 
+@pytest.mark.parametrize("revision", [-1, 1])
+def test_revision_requires_manual_reviewed_candidate(monkeypatch, revision):
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
+    monkeypatch.setattr(release, "api", lambda path: {"tag_name": "panel-de-control-v1.2.3"})
+    with pytest.raises(RuntimeError):
+        release.prepare("", False, revision)
+
+
 def test_auth_header_not_in_arguments(monkeypatch):
     monkeypatch.setenv("GH_TOKEN", "test-secret-token")
     captured = {}
@@ -143,15 +151,14 @@ def candidate_repo(tmp_path, monkeypatch):
     return tmp_path, pushes, values, target, original
 
 
-def test_changed_source_preserves_candidate_and_stops(candidate_repo):
+def test_changed_source_does_not_block_release(candidate_repo, capsys):
     path, pushes, values, _, _ = candidate_repo
-    with pytest.raises(RuntimeError, match="源语言文件发生变化") as error:
-        release.prepare("", False)
-    assert release.SOURCES[0] in str(error.value)
-    assert len(pushes) == 1
+    release.prepare("", False)
+    assert "::warning::" in capsys.readouterr().out
+    assert len(pushes) == 2
     assert pushes[0][-1] == "HEAD:refs/heads/sync/zh-v1.1.0"
-    assert not values
-    assert json.loads((path / release.BASELINE).read_text())["version"] == "1.0.0"
+    assert values["ready"] == "true"
+    assert json.loads((path / release.BASELINE).read_text())["version"] == "1.1.0"
 
 
 def test_manual_review_advances_baseline(candidate_repo):
@@ -162,6 +169,28 @@ def test_manual_review_advances_baseline(candidate_repo):
     assert original("merge-base", "--is-ancestor", target, values["sha"]).returncode == 0
     assert json.loads((path / release.BASELINE).read_text())["sha"] == target
     assert len(pushes) == 2
+
+
+def test_reviewed_revision_keeps_upstream_package_version(candidate_repo, monkeypatch):
+    path, _, values, target, original = candidate_repo
+    original("merge", "--no-edit", target)
+    real_git = release.git
+
+    def existing(*args, **kwargs):
+        if args[0] == "ls-remote":
+            return subprocess.CompletedProcess(args, 0, "existing", "")
+        if args == ("checkout", "--detach", "FETCH_HEAD"):
+            return original("checkout", "--detach", "HEAD")
+        return real_git(*args, **kwargs)
+
+    monkeypatch.setattr(release, "git", existing)
+    monkeypatch.setattr(release, "api", lambda path:
+                        {"tag_name": "panel-de-control-v1.1.0"} if path.endswith("latest") else
+                        {"draft": False} if path.endswith("/tags/zh-v1.1.0") else None)
+    release.prepare("translate/followup", True, 1)
+    assert values["version"] == "1.1.0-zh.1"
+    assert json.loads((path / "package.json").read_text())["version"] == "1.1.0"
+    assert values["upstream_sha"] == target
 
 
 def test_unchanged_sources_advance_automatically(candidate_repo):
@@ -201,7 +230,8 @@ def test_existing_candidate_is_not_remerged(candidate_repo, monkeypatch):
     assert not pushes
 
 
-def test_publish_accepts_github_dotted_asset_name(tmp_path, monkeypatch):
+@pytest.mark.parametrize("version", ["1.2.3", "1.2.3-zh.1"])
+def test_publish_accepts_github_dotted_asset_name(tmp_path, monkeypatch, version):
     make_artifacts(tmp_path)
     sha, upstream = "a" * 40, "b" * 40
     calls = []
@@ -221,7 +251,9 @@ def test_publish_accepts_github_dotted_asset_name(tmp_path, monkeypatch):
     monkeypatch.setattr(release, "fetch_official", lambda *a: upstream)
     monkeypatch.setattr(release, "read_json", lambda ref, path: {"version": "1.2.3"} if path == "package.json" else
                         {"version": "1.2.3", "tag": "panel-de-control-v1.2.3", "sha": upstream})
-    release.publish(sha, "1.2.3", upstream, tmp_path)
+    release.publish(sha, version, upstream, tmp_path)
+    creation = next(data for _, method, data in calls if method == "POST" and data)
+    assert creation["tag_name"] == "zh-v" + version
     assert calls[-1][1:] == ("PATCH", {"draft": False})
 
 

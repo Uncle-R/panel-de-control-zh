@@ -203,14 +203,14 @@ def main() -> int:
         emit,
         untranslated,
     )
-    report(
+    accessories = report(
         "accessories",
         spanish_accessories(),
         read_catalog(ROOT / "src" / "i18n" / "accessoriesZhCN.ts"),
         emit,
         untranslated,
     )
-    report(
+    ambient = report(
         "ambient",
         spanish_ambient(),
         merge_catalogs(
@@ -222,6 +222,7 @@ def main() -> int:
     )
 
     total_missing = len(missing) + len(extra) + len(broken)
+    total_missing += sum(len(items) for items in accessories + ambient)
     if untranslated:
         print(f"Untranslated (value still equals upstream source): {len(untranslated)}")
         limit= len(untranslated) if "--all" in sys.argv else 20
@@ -233,6 +234,10 @@ def main() -> int:
 
     if total_missing == 0 and not untranslated:
         print("Chinese catalog is complete and in sync with upstream.")
+    if "--advisory" in sys.argv:
+        if total_missing or untranslated:
+            print("::warning::翻译检查仅供参考；缺译回退原文，不阻断发行。")
+        return 0
     return 1 if (total_missing or untranslated) else 0
 
 

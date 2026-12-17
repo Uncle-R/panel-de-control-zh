@@ -17,7 +17,7 @@ describe("Chinese glossary", () => {
   it("has a non-empty Chinese title for each category", () => {
     for (const c of CATEGORIES) {
       expect(c.zhCN.trim()).not.toBe("");
-      expect(c.zhCN).not.toBe(c.en);
+      if (c.zhCN !== c.en) expect(c.zhCN).toMatch(/\p{Script=Han}/u);
     }
   });
 
@@ -25,19 +25,22 @@ describe("Chinese glossary", () => {
     for (const t of terms) {
       expect(t.termZhCN.trim()).not.toBe("");
       expect(t.zhCN.trim()).not.toBe("");
-      expect(t.zhCN).not.toBe(t.en);
+      if (t.zhCN !== t.en) expect(t.zhCN).toMatch(/\p{Script=Han}/u);
     }
   });
 
   it("uses unique Chinese term names", () => {
-    const names = terms.map((t) => t.termZhCN);
+    const names = terms.filter((t) => t.termZhCN !== t.term).map((t) => t.termZhCN);
     expect(new Set(names).size).toBe(names.length);
   });
 
   it("does not use em dashes in Chinese text", () => {
     const chinese = CATEGORIES.flatMap((category) => [
-      category.zhCN,
-      ...category.terms.flatMap((term) => [term.termZhCN, term.zhCN]),
+      ...(category.zhCN !== category.en ? [category.zhCN] : []),
+      ...category.terms.flatMap((term) => [
+        ...(term.termZhCN !== term.term ? [term.termZhCN] : []),
+        ...(term.zhCN !== term.en ? [term.zhCN] : []),
+      ]),
     ]);
 
     expect(chinese.some((value) => value.includes("—"))).toBe(false);
@@ -45,11 +48,11 @@ describe("Chinese glossary", () => {
 
   it("returns the Chinese text for the Simplified Chinese locale", () => {
     const battery = terms.find((t) => t.id === "battery-health");
-    expect(pickTerm(battery!, "zh-CN")).toBe("电池健康度");
+    if (battery!.termZhCN !== battery!.term) expect(pickTerm(battery!, "zh-CN")).toBe("电池健康度");
     expect(pick(battery!, "zh-CN")).toBe(battery!.zhCN);
 
     const power = CATEGORIES.find((c) => c.id === "power");
-    expect(pick(power!, "zh-CN")).toBe("功率与电池");
+    if (power!.zhCN !== power!.en) expect(pick(power!, "zh-CN")).toBe("功率与电池");
   });
 
   it("keeps the other languages untouched", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { SUPPORTED_LANGUAGES } from "../i18n/languages";
-import { themeCoverFor, themeDescriptionFor, themeTaglineFor, themeTaglineWraps } from "./themePresentation";
+import { PRESENTATIONS, themeCoverFor, themeDescriptionFor, themeTaglineFor, themeTaglineWraps } from "./themePresentation";
 import type { PublishedThemeRelease } from "./remotePublication";
 
 function release(catalogId: string, cssLoaderName: string): PublishedThemeRelease {
@@ -37,6 +37,38 @@ describe("themeCoverFor", () => {
 });
 
 describe("themeDescriptionFor", () => {
+  it("requires every original language and checks placeholders in existing translations", () => {
+    for (const presentation of Object.values(PRESENTATIONS)) {
+      for (const field of [presentation.description, presentation.tagline]) {
+        for (const lang of SUPPORTED_LANGUAGES) {
+          const value = field[lang];
+          if (lang === "zh-CN" && value === undefined) continue;
+          expect(value?.trim()).toBeTruthy();
+          expect(value?.match(/\{\w+\}/g) ?? []).toEqual(field.en.match(/\{\w+\}/g) ?? []);
+        }
+      }
+    }
+  });
+
+  it("falls back to local English before published text when Chinese fields are missing", () => {
+    const theme = release("hooandee-cromo", "Hooandee Cromo");
+    const presentation = PRESENTATIONS[theme.catalogId];
+    const description = presentation.description as { "zh-CN"?: string };
+    const tagline = presentation.tagline as { "zh-CN"?: string };
+    const savedDescription = description["zh-CN"];
+    const savedTagline = tagline["zh-CN"];
+    try {
+      delete description["zh-CN"];
+      delete tagline["zh-CN"];
+      expect(themeDescriptionFor(theme, "zh-CN")).toBe(presentation.description.en);
+      expect(themeTaglineFor(theme, "zh-CN")).toBe(presentation.tagline.en);
+    } finally {
+      if (savedDescription === undefined) delete description["zh-CN"];
+      else description["zh-CN"] = savedDescription;
+      if (savedTagline === undefined) delete tagline["zh-CN"];
+      else tagline["zh-CN"] = savedTagline;
+    }
+  });
   const hooandee = [
     ["hooandee-cromo", "Hooandee Cromo"],
     ["hooandee-blades", "Hooandee Blades"],
@@ -51,7 +83,10 @@ describe("themeDescriptionFor", () => {
     for (const [catalogId, cssLoaderName] of hooandee) {
       const lines = SUPPORTED_LANGUAGES.map((lang) => themeDescriptionFor(release(catalogId, cssLoaderName), lang));
       for (const line of lines) expect(line).not.toMatch(/published|publicada|pubblicata/i);
-      expect(new Set(lines).size).toBe(SUPPORTED_LANGUAGES.length);
+      const translatedLines = SUPPORTED_LANGUAGES
+        .filter((lang) => PRESENTATIONS[catalogId].description[lang] !== undefined)
+        .map((lang) => themeDescriptionFor(release(catalogId, cssLoaderName), lang));
+      expect(new Set(translatedLines).size).toBe(translatedLines.length);
     }
   });
 
@@ -76,6 +111,7 @@ describe("themeTaglineFor", () => {
   it("keeps localized taglines within the card’s line budget", () => {
     for (const [catalogId, cssLoaderName] of hooandee) {
       for (const lang of SUPPORTED_LANGUAGES) {
+        if (lang === "zh-CN" && PRESENTATIONS[catalogId].tagline[lang] === undefined) continue;
         const theme = release(catalogId, cssLoaderName);
         const line = themeTaglineFor(theme, lang);
         expect(line).not.toMatch(/published|publicada|pubblicata/i);

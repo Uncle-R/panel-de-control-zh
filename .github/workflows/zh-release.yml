@@ -10,9 +10,13 @@ on:
         type: string
         default: ''
       reviewed:
-        description: '已人工核对源语言变化、补译及候选代码，允许更新官方基线'
+        description: '已人工核对补译候选（仅发布中文修订时必选）'
         type: boolean
         default: false
+      revision:
+        description: '同一官方版本的中文修订号；首次发行填 0，补译依次填 1、2…'
+        type: string
+        default: '0'
 
 permissions: {}
 concurrency:
@@ -43,12 +47,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CANDIDATE_REF: ${{ inputs.candidate_ref }}
           REVIEWED: ${{ github.event_name == 'workflow_dispatch' && inputs.reviewed }}
+          REVISION: ${{ inputs.revision || '0' }}
         shell: bash
         run: |
           set -euo pipefail
           args=()
           if [ "$REVIEWED" = true ]; then args+=(--reviewed); fi
-          python3 scripts/zh_release.py prepare --candidate-ref "$CANDIDATE_REF" "${args[@]}"
+          python3 scripts/zh_release.py prepare --candidate-ref "$CANDIDATE_REF" --revision "$REVISION" "${args[@]}"
 
   build:
     needs: prepare
@@ -81,8 +86,8 @@ jobs:
           set -euo pipefail
           pnpm install --frozen-lockfile
           python -m pip install -r requirements-dev.txt
-          python scripts/sync_zh.py
-          python scripts/changelog_notes.py --check
+          python scripts/sync_zh.py --advisory
+          python scripts/changelog_notes.py --check --allow-incomplete
           pnpm typecheck
           pnpm test:fe
           python -m pytest tests/test_updater.py tests/test_changelog_notes.py tests/test_zh_release.py
@@ -132,8 +137,9 @@ jobs:
           staging=$(mktemp -d)
           mkdir -p "$RUNNER_TEMP/zh-artifacts"
           node scripts/copy-plugin-payload.mjs . "$staging/Panel de Control"
+          python -c 'import json,os,sys; from pathlib import Path; p=Path(sys.argv[1]); data=json.loads(p.read_text()); data["version"]=os.environ["RELEASE_VERSION"]; p.write_text(json.dumps(data, indent=2)+"\n")' "$staging/Panel de Control/package.json"
           (cd "$staging" && zip -r "$RUNNER_TEMP/zh-artifacts/Panel de Control.zip" 'Panel de Control')
-          python scripts/changelog_notes.py --release-body > "$RUNNER_TEMP/zh-artifacts/notes.md"
+          python scripts/changelog_notes.py --release-body --allow-incomplete > "$RUNNER_TEMP/zh-artifacts/notes.md"
           printf '\n\n中文版本：%s\n构建提交：%s\n官方提交：%s\n' "$RELEASE_VERSION" "$SOURCE_SHA" "$UPSTREAM_SHA" >> "$RUNNER_TEMP/zh-artifacts/notes.md"
           (cd "$RUNNER_TEMP/zh-artifacts" && sha256sum 'Panel de Control.zip' > SHA256SUMS)
       - name: 上传唯一发行产物

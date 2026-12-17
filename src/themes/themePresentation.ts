@@ -23,11 +23,11 @@ interface ThemePresentation {
   // Anchor a cropped preview vertically (0–100), or keep the entire height of a horizontal strip.
   previewFraming?: number | "fit-height";
   wrapTagline?: boolean;
-  tagline: Readonly<Record<Lang, string>>;
-  description: Readonly<Record<Lang, string>>;
+  tagline: Readonly<Record<Exclude<Lang, "zh-CN">, string> & Partial<Record<"zh-CN", string>>>;
+  description: Readonly<Record<Exclude<Lang, "zh-CN">, string> & Partial<Record<"zh-CN", string>>>;
 }
 
-const PRESENTATIONS: Readonly<Record<string, ThemePresentation>> = {
+export const PRESENTATIONS: Readonly<Record<string, ThemePresentation>> = {
   "hooandee-cromo": {
     cssLoaderName: "Hooandee Cromo",
     cover: cromoCover,
@@ -333,7 +333,8 @@ export function themePreviewFramingFor(release: PublishedThemeRelease): number |
 }
 
 export function themeDescriptionFor(release: PublishedThemeRelease, lang: Lang): string {
-  return presentationFor(release)?.description[lang] ?? localizePublishedText(release.description, lang);
+  const presentation = presentationFor(release);
+  return presentation?.description[lang] ?? presentation?.description.en ?? localizePublishedText(release.description, lang);
 }
 
 export function themeTaglineWraps(release: PublishedThemeRelease): boolean {
@@ -341,5 +342,6 @@ export function themeTaglineWraps(release: PublishedThemeRelease): boolean {
 }
 
 export function themeTaglineFor(release: PublishedThemeRelease, lang: Lang): string {
-  return presentationFor(release)?.tagline[lang] ?? themeDescriptionFor(release, lang);
+  const presentation = presentationFor(release);
+  return presentation?.tagline[lang] ?? presentation?.tagline.en ?? themeDescriptionFor(release, lang);
 }

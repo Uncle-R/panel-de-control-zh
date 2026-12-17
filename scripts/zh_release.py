@@ -101,12 +101,19 @@ def output(**values):
             stream.write(f"{key}={value}\n")
 
 
-def prepare(candidate_ref, reviewed):
+def prepare(candidate_ref, reviewed, revision=0):
     manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
     require(not reviewed or manual, "只有手动运行可以确认复核")
     require(not candidate_ref or manual, "候选分支只能通过手动运行指定")
     release = api(f"repos/{UPSTREAM}/releases/latest")
-    version = release_version(release)
+    upstream_version = release_version(release)
+    require(isinstance(revision, int) and revision >= 0, "中文修订号必须为非负整数")
+    require(not revision or (manual and reviewed and candidate_ref), "中文修订须手动指定候选并确认复核")
+    version = upstream_version + (f"-zh.{revision}" if revision else "")
+    if revision:
+        previous = "zh-v" + upstream_version + (f"-zh.{revision - 1}" if revision > 1 else "")
+        prior = api(f"repos/{REPO}/releases/tags/{previous}")
+        require(prior is not None and not prior.get("draft"), "须先发布上一中文修订")
     tag = "zh-v" + version
     if api(f"repos/{REPO}/releases/tags/{tag}") is not None:
         print("该版本已有发行（包括草稿），不重复发布。")
@@ -118,7 +125,7 @@ def prepare(candidate_ref, reviewed):
     baseline = read_json(main_sha, BASELINE)
     validate_baseline(baseline, read_json(main_sha, "package.json"))
     upstream_sha = fetch_official(release["tag_name"], "zh-official-target")
-    require(read_json(upstream_sha, "package.json").get("version") == version, "官方 tag 与包版本不一致")
+    require(read_json(upstream_sha, "package.json").get("version") == upstream_version, "官方 tag 与包版本不一致")
     old_sha = fetch_official(baseline["tag"], "zh-official-baseline")
     require(old_sha == baseline["sha"], "官方基线 tag SHA 已改变")
     require(ancestor(old_sha, upstream_sha), "官方版本不是基线的后继，停止回退或分叉")
@@ -143,17 +150,16 @@ def prepare(candidate_ref, reviewed):
             conflicts = git("diff", "--name-only", "--diff-filter=U").stdout.strip()
             raise RuntimeError("合并失败，请人工创建候选分支；冲突文件：\n" + (conflicts or "（非文件冲突）"))
     require(ancestor(upstream_sha, "HEAD"), "候选不包含官方 tag，请人工合并后重试")
-    require(read_json("HEAD", "package.json").get("version") == version, "候选包版本不匹配")
+    require(read_json("HEAD", "package.json").get("version") == upstream_version, "候选包版本不匹配")
     # 首先保留候选，不覆盖任何已有的人工提交；后续推送亦仅允许快进。
     git("push", "origin", f"HEAD:refs/heads/{branch}", authenticated=True)
-    if changed and not reviewed:
-        raise RuntimeError("源语言文件发生变化，已保留候选 " + branch + "。请补译并手动指定 candidate_ref、勾选 reviewed：\n" + changed)
-    target = {"tag": release["tag_name"], "sha": upstream_sha, "version": version}
+    if changed:
+        print("::warning::源语言文件有变化，缺译回退原文，不阻断发行：" + changed.replace("\n", ", "))
+    target = {"tag": release["tag_name"], "sha": upstream_sha, "version": upstream_version}
     if read_json("HEAD", BASELINE) != target:
-        require(reviewed or not changed, "候选基线不正确，需手动复核")
         Path(BASELINE).write_text(json.dumps(target, indent=2) + "\n", encoding="utf-8")
         git("add", "--", BASELINE)
-        git("commit", "-m", f"chore: review Chinese release {version}")
+        git("commit", "-m", f"chore: sync official release {upstream_version}")
         git("push", "origin", f"HEAD:refs/heads/{branch}", authenticated=True)
     output(ready="true", sha=git("rev-parse", "HEAD").stdout.strip(), version=version,
            upstream_sha=upstream_sha)
@@ -171,16 +177,17 @@ def verify_artifacts(directory):
 
 def publish(sha, version, upstream_sha, directory):
     require(SHA.fullmatch(sha) is not None and SHA.fullmatch(upstream_sha) is not None, "发行 SHA 不合法")
-    require(re.fullmatch(VERSION, version) is not None, "发行版本不合法")
+    require(re.fullmatch(VERSION + r"(?:-zh\.[1-9][0-9]*)?", version) is not None, "发行版本不合法")
+    upstream_version = version.split("-zh.")[0]
     folder = verify_artifacts(directory)
     tag = "zh-v" + version
     require(api(f"repos/{REPO}/releases/tags/{tag}") is None, "发行已存在，停止重复发布")
     require(api(f"repos/{REPO}/git/ref/tags/{tag}") is None, "发行 tag 已存在，停止")
     git("fetch", "--no-tags", "origin", sha)
     require(git("rev-parse", "FETCH_HEAD").stdout.strip() == sha, "构建 SHA 获取失败")
-    require(read_json(sha, "package.json").get("version") == version, "发行版本不一致")
+    require(read_json(sha, "package.json").get("version") == upstream_version, "发行版本不一致")
     baseline = read_json(sha, BASELINE)
-    require(baseline == {"tag": "panel-de-control-v" + version, "sha": upstream_sha, "version": version}, "发行基线不一致")
+    require(baseline == {"tag": "panel-de-control-v" + upstream_version, "sha": upstream_sha, "version": upstream_version}, "发行基线不一致")
     official = fetch_official(baseline["tag"], "zh-publish-official")
     require(official == upstream_sha and ancestor(official, sha), "发行不包含指定官方 tag")
     git("fetch", "--no-tags", "origin", "refs/heads/main:refs/remotes/origin/main")
@@ -207,13 +214,14 @@ def main():
     prep = sub.add_parser("prepare")
     prep.add_argument("--candidate-ref", default="")
     prep.add_argument("--reviewed", action="store_true")
+    prep.add_argument("--revision", type=int, default=0)
     pub = sub.add_parser("publish")
     for name in ("sha", "version", "upstream-sha", "artifacts"):
         pub.add_argument("--" + name, required=True)
     args = parser.parse_args()
     require(os.environ.get("GITHUB_REPOSITORY") == REPO, "仅允许在个人发行仓库运行")
     if args.command == "prepare":
-        prepare(args.candidate_ref, args.reviewed)
+        prepare(args.candidate_ref, args.reviewed, args.revision)
     else:
         publish(args.sha, args.version, args.upstream_sha, args.artifacts)
 

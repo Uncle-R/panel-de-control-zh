@@ -4415,7 +4415,7 @@ export function translate(key: string, params?: Params): string {
 }
 
 export function translateForLang(lang: Lang, key: string, params?: Params): string {
-  return format(DICTS[lang][key] ?? en[key] ?? key, params);
+  return format(DICTS[lang][key] ?? DICTS.en[key] ?? key, params);
 }
 
 export function useI18n(): I18nValue {
