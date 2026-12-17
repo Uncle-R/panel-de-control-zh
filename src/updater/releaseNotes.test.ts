@@ -84,6 +84,27 @@ describe("releaseNotesForLanguage", () => {
     );
   });
 
+  it("selects Simplified Chinese notes and falls back to English for older releases", () => {
+    const notes = [
+      "## v0.111.0",
+      "### What's new",
+      "- English change",
+      "### 更新内容",
+      "- 中文更新说明",
+      "## v0.110.0",
+      "### What's new",
+      "- Previous change",
+    ].join("\n");
+
+    expect(releaseNotesForLanguage(notes, "zh-CN")).toBe([
+      "## v0.111.0",
+      "- 中文更新说明",
+      "",
+      "## v0.110.0",
+      "- Previous change",
+    ].join("\n"));
+  });
+
   it("stops at the next heading even when its language is unknown", () => {
     const notes = [
       "## v0.36.0",

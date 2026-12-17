@@ -1,4 +1,6 @@
 import type { Lang } from "../../i18n";
+import { zhCN_AMBIENT } from "./stringsZhCN";
+import { zhCN_AMBIENT_ADDITIONS } from "./stringsZhCNAdditions";
 
 const es = {
   "ambient.lib.playAll": "Reproducir todo",
@@ -2198,4 +2200,7 @@ const fr: Record<Key, string> = {
   "ambient.covered.action": "Afficher le mien quand même",
 };
 
-export const AMBIENT_STRINGS: Record<Lang, Record<string, string>> = { es, en, it, de, "pt-BR": ptBR, fr };
+export const AMBIENT_STRINGS: Record<Lang, Record<string, string>> = {
+  es, en, it, de, "pt-BR": ptBR, fr,
+  "zh-CN": { ...zhCN_AMBIENT, ...zhCN_AMBIENT_ADDITIONS },
+};

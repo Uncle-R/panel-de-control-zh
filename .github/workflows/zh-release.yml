@@ -1,0 +1,181 @@
+name: 中文正式发行
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      candidate_ref:
+        description: '人工补译后的候选分支名（非 main，不填则使用默认候选）'
+        type: string
+        default: ''
+      reviewed:
+        description: '已人工核对源语言变化、补译及候选代码，允许更新官方基线'
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: zh-release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.repository == 'Uncle-R/panel-de-control-zh' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      ready: ${{ steps.prepare.outputs.ready }}
+      sha: ${{ steps.prepare.outputs.sha }}
+      version: ${{ steps.prepare.outputs.version }}
+      upstream_sha: ${{ steps.prepare.outputs.upstream_sha }}
+    steps:
+      - name: 检出可信的流水线代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 准备官方版本与中文候选
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE_REF: ${{ inputs.candidate_ref }}
+          REVIEWED: ${{ github.event_name == 'workflow_dispatch' && inputs.reviewed }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$REVIEWED" = true ]; then args+=(--reviewed); fi
+          python3 scripts/zh_release.py prepare --candidate-ref "$CANDIDATE_REF" "${args[@]}"
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: 精确检出待发行提交（不保存凭据）
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+      - name: 安装 pnpm 10
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
+        with:
+          version: 10
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: 安装 Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: 安装依赖并验证中文与回归测试
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          python -m pip install -r requirements-dev.txt
+          python scripts/sync_zh.py
+          python scripts/changelog_notes.py --check
+          pnpm typecheck
+          pnpm test:fe
+          python -m pytest tests/test_updater.py tests/test_changelog_notes.py tests/test_zh_release.py
+      - name: 构建上游电源二进制
+        env:
+          RYZENADJ_TAG: v0.19.0
+          PCIUTILS_TAG: v3.13.0
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config
+          bash scripts/build-ryzenadj.sh bin
+      - name: 核验电源二进制及加载器
+        run: |
+          set -euo pipefail
+          test -x bin/ryzenadj
+          file bin/ryzenadj | grep -q 'ELF 64-bit'
+          if ldd bin/ryzenadj 2>&1 | grep -q 'not found'; then
+            echo '::error::电源二进制存在未解析的共享库'; exit 1
+          fi
+          set +e
+          out="$(timeout 30 bin/ryzenadj -i 2>&1)"; rc=$?
+          set -e
+          echo "smoke (rc=$rc):"; echo "$out"
+          case "$rc" in 124|126|127) echo '::error::电源二进制执行失败'; exit 1 ;; esac
+          if echo "$out" | grep -qi 'error while loading shared libraries'; then exit 1; fi
+      - name: 安装 Zig
+        uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29
+        with:
+          version: 0.17.0
+      - name: 构建并核验双架构 SSH 服务
+        run: |
+          set -euo pipefail
+          for arch in x86_64 aarch64; do bash scripts/build-dropbear.sh "$arch" bin; done
+          file bin/dropbear-x86_64 bin/dropbear-aarch64
+          file bin/dropbear-x86_64 | grep -q 'x86-64.*static'
+          file bin/dropbear-aarch64 | grep -q 'ARM aarch64.*static'
+          bin/dropbear-x86_64 dropbearkey -t ed25519 -f "$RUNNER_TEMP/smoke_key" >/dev/null
+      - name: 构建官方命名 ZIP、发行说明与校验文件
+        env:
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.sha }}
+          UPSTREAM_SHA: ${{ needs.prepare.outputs.upstream_sha }}
+        run: |
+          set -euo pipefail
+          pnpm build
+          staging=$(mktemp -d)
+          mkdir -p "$RUNNER_TEMP/zh-artifacts"
+          node scripts/copy-plugin-payload.mjs . "$staging/Panel de Control"
+          (cd "$staging" && zip -r "$RUNNER_TEMP/zh-artifacts/Panel de Control.zip" 'Panel de Control')
+          python scripts/changelog_notes.py --release-body > "$RUNNER_TEMP/zh-artifacts/notes.md"
+          printf '\n\n中文版本：%s\n构建提交：%s\n官方提交：%s\n' "$RELEASE_VERSION" "$SOURCE_SHA" "$UPSTREAM_SHA" >> "$RUNNER_TEMP/zh-artifacts/notes.md"
+          (cd "$RUNNER_TEMP/zh-artifacts" && sha256sum 'Panel de Control.zip' > SHA256SUMS)
+      - name: 上传唯一发行产物
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: zh-release-${{ needs.prepare.outputs.sha }}
+          path: ${{ runner.temp }}/zh-artifacts/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: [prepare, build]
+    if: github.repository == 'Uncle-R/panel-de-control-zh' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: 检出可信发布工具（不执行候选代码）
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: control
+          persist-credentials: false
+      - name: 精确检出已验证提交
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 仅下载本次指定 SHA 的产物
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: zh-release-${{ needs.prepare.outputs.sha }}
+          path: ${{ runner.temp }}/zh-artifacts
+      - name: 快进 main 并完整上传后公开草稿
+        working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ needs.prepare.outputs.sha }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          UPSTREAM_SHA: ${{ needs.prepare.outputs.upstream_sha }}
+        run: |
+          set -euo pipefail
+          python3 ../control/scripts/zh_release.py publish --sha "$SOURCE_SHA" --version "$RELEASE_VERSION" --upstream-sha "$UPSTREAM_SHA" --artifacts "$RUNNER_TEMP/zh-artifacts"

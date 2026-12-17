@@ -1,0 +1,250 @@
+"""中文发行流程的离线测试，不访问 GitHub，也不构建前端。"""
+import importlib.util
+import json
+from pathlib import Path
+import subprocess
+
+import pytest
+
+SPEC = importlib.util.spec_from_file_location(
+    "zh_release", Path(__file__).resolve().parents[1] / "scripts" / "zh_release.py"
+)
+release = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(release)
+
+
+@pytest.mark.parametrize("tag", ["panel-de-control-v0.111.0", "panel-de-control-v1.2.3"])
+def test_official_version(tag):
+    assert release.release_version({"tag_name": tag}) == tag.removeprefix("panel-de-control-v")
+
+
+@pytest.mark.parametrize("tag", ["v1.2.3", "panel-de-control-v01.2.3", "panel-de-control-v1.2.3-rc1",
+                                "panel-de-control-v1.2.3\n", "--upload-pack=evil", "panel-de-control-v1.2"])
+def test_reject_noncanonical_tags(tag):
+    with pytest.raises(RuntimeError):
+        release.release_version({"tag_name": tag})
+
+
+@pytest.mark.parametrize("value", [None, {"tag_name": "panel-de-control-v1.2.3", "draft": True},
+                                  {"tag_name": "panel-de-control-v1.2.3", "prerelease": True}])
+def test_only_official_releases(value):
+    with pytest.raises(RuntimeError):
+        release.release_version(value)
+
+
+def test_baseline_version_and_sha():
+    baseline = {"tag": "panel-de-control-v1.2.3", "version": "1.2.3", "sha": "a" * 40}
+    release.validate_baseline(baseline, {"version": "1.2.3"})
+    for key, value in [("tag", "v1.2.3"), ("version", "1.2.4"), ("sha", "short")]:
+        with pytest.raises(RuntimeError):
+            release.validate_baseline({**baseline, key: value}, {"version": "1.2.3"})
+
+
+def make_artifacts(path):
+    (path / release.FILES[0]).write_bytes(b"zip-payload")
+    digest = release.hashlib.sha256(b"zip-payload").hexdigest()
+    (path / "SHA256SUMS").write_text(f"{digest}  {release.FILES[0]}\n", encoding="utf-8")
+    (path / "notes.md").write_text("中文发行说明", encoding="utf-8")
+
+
+def test_artifact_integrity(tmp_path):
+    make_artifacts(tmp_path)
+    assert release.verify_artifacts(tmp_path) == tmp_path
+    (tmp_path / release.FILES[0]).write_bytes(b"tampered")
+    with pytest.raises(RuntimeError, match="SHA256"):
+        release.verify_artifacts(tmp_path)
+
+
+def test_unexpected_artifact_rejected(tmp_path):
+    make_artifacts(tmp_path)
+    (tmp_path / "unexpected.sh").write_text("exit 0", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="恰好"):
+        release.verify_artifacts(tmp_path)
+
+
+def test_manual_review_only(monkeypatch):
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
+    with pytest.raises(RuntimeError, match="手动"):
+        release.prepare("", True)
+    with pytest.raises(RuntimeError, match="手动"):
+        release.prepare("sync/test", False)
+
+
+def test_duplicate_release_skips(monkeypatch):
+    monkeypatch.setattr(release, "api", lambda path: {"tag_name": "panel-de-control-v1.2.3"})
+    values = {}
+    monkeypatch.setattr(release, "output", lambda **kwargs: values.update(kwargs))
+    release.prepare("", False)
+    assert values == {"ready": "false"}
+
+
+def test_auth_header_not_in_arguments(monkeypatch):
+    monkeypatch.setenv("GH_TOKEN", "test-secret-token")
+    captured = {}
+
+    def run(command, **kwargs):
+        captured.update(command=command, **kwargs)
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    release.git("push", "origin", "HEAD:refs/heads/sync/test", authenticated=True)
+    assert "test-secret-token" not in str(captured["command"])
+    assert captured["env"]["GIT_CONFIG_KEY_0"] == "http.https://github.com/.extraheader"
+    assert captured["env"]["GIT_CONFIG_VALUE_0"].startswith("AUTHORIZATION: basic ")
+
+
+@pytest.fixture
+def candidate_repo(tmp_path, monkeypatch):
+    """真实本地 Git 拓扑，远端推送替换为记录，不触碰真实仓库。"""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
+    release.git("init")
+    release.git("config", "user.name", "Test")
+    release.git("config", "user.email", "test@example.invalid")
+    (tmp_path / "package.json").write_text('{"version":"1.0.0"}', encoding="utf-8")
+    source = tmp_path / release.SOURCES[0]
+    source.parent.mkdir(parents=True)
+    source.write_text("source old", encoding="utf-8")
+    release.git("add", ".")
+    release.git("commit", "-m", "official baseline")
+    old = release.git("rev-parse", "HEAD").stdout.strip()
+    (tmp_path / "scripts").mkdir()
+    baseline = {"tag": "panel-de-control-v1.0.0", "sha": old, "version": "1.0.0"}
+    (tmp_path / release.BASELINE).write_text(json.dumps(baseline), encoding="utf-8")
+    release.git("add", ".")
+    release.git("commit", "-m", "personal main")
+    main = release.git("rev-parse", "HEAD").stdout.strip()
+    release.git("update-ref", "refs/remotes/origin/main", main)
+    release.git("checkout", "--detach", old)
+    (tmp_path / "package.json").write_text('{"version":"1.1.0"}', encoding="utf-8")
+    source.write_text("source new", encoding="utf-8")
+    release.git("add", ".")
+    release.git("commit", "-m", "official next")
+    target = release.git("rev-parse", "HEAD").stdout.strip()
+    release.git("checkout", "--detach", main)
+    pushes = []
+    original = release.git
+
+    def fake_git(*args, **kwargs):
+        if args[0] == "fetch" and "origin" in args:
+            return subprocess.CompletedProcess(args, 0, "", "")
+        if args[0] == "push":
+            pushes.append(args)
+            return subprocess.CompletedProcess(args, 0, "", "")
+        if args[0] == "ls-remote":
+            return subprocess.CompletedProcess(args, 2, "", "")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(release, "git", fake_git)
+    monkeypatch.setattr(release, "fetch_official", lambda tag, local: old if tag.endswith("1.0.0") else target)
+    monkeypatch.setattr(release, "api", lambda path: {"tag_name": "panel-de-control-v1.1.0"} if path.endswith("latest") else None)
+    values = {}
+    monkeypatch.setattr(release, "output", lambda **kwargs: values.update(kwargs))
+    return tmp_path, pushes, values, target, original
+
+
+def test_changed_source_preserves_candidate_and_stops(candidate_repo):
+    path, pushes, values, _, _ = candidate_repo
+    with pytest.raises(RuntimeError, match="源语言文件发生变化") as error:
+        release.prepare("", False)
+    assert release.SOURCES[0] in str(error.value)
+    assert len(pushes) == 1
+    assert pushes[0][-1] == "HEAD:refs/heads/sync/zh-v1.1.0"
+    assert not values
+    assert json.loads((path / release.BASELINE).read_text())["version"] == "1.0.0"
+
+
+def test_manual_review_advances_baseline(candidate_repo):
+    path, pushes, values, target, original = candidate_repo
+    release.prepare("", True)
+    assert values["ready"] == "true"
+    assert values["version"] == "1.1.0"
+    assert original("merge-base", "--is-ancestor", target, values["sha"]).returncode == 0
+    assert json.loads((path / release.BASELINE).read_text())["sha"] == target
+    assert len(pushes) == 2
+
+
+def test_unchanged_sources_advance_automatically(candidate_repo):
+    path, _, values, _, original = candidate_repo
+    original("checkout", "--detach", "HEAD~1")
+    (path / "package.json").write_text('{"version":"1.1.0"}', encoding="utf-8")
+    original("add", ".")
+    original("commit", "-m", "version only")
+    target = original("rev-parse", "HEAD").stdout.strip()
+    old_fetch = release.fetch_official
+    release.fetch_official = lambda tag, local: old_fetch(tag, local) if tag.endswith("1.0.0") else target
+    try:
+        release.prepare("", False)
+    finally:
+        release.fetch_official = old_fetch
+    assert values["ready"] == "true"
+    assert json.loads((path / release.BASELINE).read_text())["sha"] == target
+
+
+def test_existing_candidate_is_not_remerged(candidate_repo, monkeypatch):
+    _, pushes, _, _, original = candidate_repo
+    calls = []
+    fake = release.git
+
+    def existing(*args, **kwargs):
+        calls.append(args)
+        if args[0] == "ls-remote":
+            return subprocess.CompletedProcess(args, 0, "existing", "")
+        if args == ("checkout", "--detach", "FETCH_HEAD"):
+            return original("checkout", "--detach", "HEAD")
+        return fake(*args, **kwargs)
+
+    monkeypatch.setattr(release, "git", existing)
+    with pytest.raises(RuntimeError, match="不包含官方"):
+        release.prepare("reviewed", True)
+    assert not any(args[0] == "merge" for args in calls)
+    assert not pushes
+
+
+def test_publish_accepts_github_dotted_asset_name(tmp_path, monkeypatch):
+    make_artifacts(tmp_path)
+    sha, upstream = "a" * 40, "b" * 40
+    calls = []
+
+    def api(path, method="GET", data=None, **kwargs):
+        calls.append((path, method, data))
+        if method == "POST" and path.endswith("/releases"):
+            return {"id": 42}
+        if method == "GET" and path.endswith("/assets"):
+            return [{"name": name.replace(" ", "."), "size": (tmp_path / name).stat().st_size}
+                    for name in release.FILES]
+        return None
+
+    monkeypatch.setattr(release, "api", api)
+    monkeypatch.setattr(release, "git", lambda *a, **k: subprocess.CompletedProcess(a, 0, sha, ""))
+    monkeypatch.setattr(release, "ancestor", lambda *a: True)
+    monkeypatch.setattr(release, "fetch_official", lambda *a: upstream)
+    monkeypatch.setattr(release, "read_json", lambda ref, path: {"version": "1.2.3"} if path == "package.json" else
+                        {"version": "1.2.3", "tag": "panel-de-control-v1.2.3", "sha": upstream})
+    release.publish(sha, "1.2.3", upstream, tmp_path)
+    assert calls[-1][1:] == ("PATCH", {"draft": False})
+
+
+def test_publish_upload_failure_keeps_draft(tmp_path, monkeypatch):
+    make_artifacts(tmp_path)
+    sha, upstream = "a" * 40, "b" * 40
+    calls = []
+
+    def api(path, method="GET", data=None, **kwargs):
+        calls.append((path, method, data))
+        if method == "POST" and path.endswith("/releases"):
+            assert data["draft"] is True
+            return {"id": 42}
+        if method == "POST":
+            raise RuntimeError("upload failed")
+        return None
+
+    monkeypatch.setattr(release, "api", api)
+    monkeypatch.setattr(release, "git", lambda *a, **k: subprocess.CompletedProcess(a, 0, sha, ""))
+    monkeypatch.setattr(release, "ancestor", lambda *a: True)
+    monkeypatch.setattr(release, "fetch_official", lambda *a: upstream)
+    monkeypatch.setattr(release, "read_json", lambda ref, path: {"version": "1.2.3"} if path == "package.json" else
+                        {"version": "1.2.3", "tag": "panel-de-control-v1.2.3", "sha": upstream})
+    with pytest.raises(RuntimeError, match="upload failed"):
+        release.publish(sha, "1.2.3", upstream, tmp_path)
+    assert not any(method == "PATCH" for _, method, _ in calls)

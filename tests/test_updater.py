@@ -75,6 +75,13 @@ def updater(monkeypatch):
     return mod
 
 
+@pytest.mark.parametrize("package_name", ["panel-de-control", "unrelated-package", ""])
+def test_repo_slug_does_not_depend_on_package_name(updater, monkeypatch, package_name):
+    monkeypatch.setattr(updater, "_read_json", lambda path: {"name": package_name})
+
+    assert updater._repo_slug() == "panel-de-control-zh"
+
+
 def test_is_newer_basic(updater):
     assert updater._is_newer("0.2.0", "0.1.0") is True
     assert updater._is_newer("0.1.0", "0.2.0") is False
@@ -130,7 +137,6 @@ def test_shape_no_matching_asset_means_no_update(updater, monkeypatch):
 
 def test_check_shapes_mocked_release_json(updater, monkeypatch):
     monkeypatch.setattr(updater, "read_version", lambda: "0.1.0")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
     monkeypatch.setattr(updater, "_plugin_name", lambda: "Panel de Control")
     payload = [_release("0.2.0", "New in 0.2.0", asset_url="https://gh/update.zip")]
 
@@ -153,7 +159,6 @@ def test_check_shapes_mocked_release_json(updater, monkeypatch):
 
 def test_check_collects_every_stable_release_after_current(updater, monkeypatch):
     monkeypatch.setattr(updater, "read_version", lambda: "0.2.0")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
     monkeypatch.setattr(updater, "_plugin_name", lambda: "Panel de Control")
     latest = _release("0.4.0", "Latest changes", asset_url="https://gh/update.zip")
     payload = [
@@ -185,7 +190,6 @@ def test_check_collects_every_stable_release_after_current(updater, monkeypatch)
 
 def test_check_reads_every_release_page(updater, monkeypatch):
     monkeypatch.setattr(updater, "read_version", lambda: "0.1.0")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
     monkeypatch.setattr(updater, "_plugin_name", lambda: "Panel de Control")
     installed = _release("0.1.0", "Installed")
     latest = _release("0.2.0", "Next page", asset_url="https://gh/update.zip")
@@ -204,9 +208,9 @@ def test_check_reads_every_release_page(updater, monkeypatch):
     result = updater.check(force=True)
 
     assert requested == [
-        "https://api.github.com/repos/Hooandee/panel-de-control/releases/latest",
-        "https://api.github.com/repos/Hooandee/panel-de-control/releases?per_page=100&page=1",
-        "https://api.github.com/repos/Hooandee/panel-de-control/releases?per_page=100&page=2",
+        "https://api.github.com/repos/Uncle-R/panel-de-control-zh/releases/latest",
+        "https://api.github.com/repos/Uncle-R/panel-de-control-zh/releases?per_page=100&page=1",
+        "https://api.github.com/repos/Uncle-R/panel-de-control-zh/releases?per_page=100&page=2",
     ]
     assert result["latest"] == "0.2.0"
     assert result["notes"] == (
@@ -217,7 +221,6 @@ def test_check_reads_every_release_page(updater, monkeypatch):
 
 def test_check_keeps_latest_notes_when_release_history_is_empty(updater, monkeypatch):
     monkeypatch.setattr(updater, "read_version", lambda: "0.1.0")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
     monkeypatch.setattr(updater, "_plugin_name", lambda: "Panel de Control")
     latest = _release("0.2.0", "Latest changes", asset_url="https://gh/update.zip")
 
@@ -233,7 +236,6 @@ def test_check_keeps_latest_notes_when_release_history_is_empty(updater, monkeyp
 
 def test_check_discards_partial_update_when_release_history_fails(updater, monkeypatch):
     monkeypatch.setattr(updater, "read_version", lambda: "0.1.0")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
     monkeypatch.setattr(updater, "_plugin_name", lambda: "Panel de Control")
     latest = _release("0.2.0", "Latest changes", asset_url="https://gh/update.zip")
 
@@ -253,7 +255,6 @@ def test_check_discards_partial_update_when_release_history_fails(updater, monke
 
 def test_check_coalesces_concurrent_session_requests(updater, monkeypatch):
     monkeypatch.setattr(updater, "read_version", lambda: "0.1.0")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
     calls = 0
     calls_lock = threading.Lock()
     start = threading.Barrier(2)
@@ -320,7 +321,6 @@ def test_install_serializes_forced_checks_and_refreshes_cached_version(
     monkeypatch.setattr(updater, "_http_get", release_get)
     monkeypatch.setattr(updater, "_plugin_dir", lambda: plugin_dir)
     monkeypatch.setattr(updater, "_plugin_name", lambda: "Panel de Control")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
 
     cached_version = _cached_package_version(package)
     assert cached_version() == "0.1.0"
@@ -402,7 +402,6 @@ def test_concurrent_install_requests_download_once(updater, monkeypatch, tmp_pat
 
 def test_check_does_not_install_an_older_release_when_latest_has_no_asset(updater, monkeypatch):
     monkeypatch.setattr(updater, "read_version", lambda: "0.1.0")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
     monkeypatch.setattr(updater, "_plugin_name", lambda: "Panel de Control")
     latest = _release("0.3.0", "Latest")
     requested = []
@@ -420,7 +419,7 @@ def test_check_does_not_install_an_older_release_when_latest_has_no_asset(update
     result = updater.check(force=True)
 
     assert requested == [
-        "https://api.github.com/repos/Hooandee/panel-de-control/releases/latest",
+        "https://api.github.com/repos/Uncle-R/panel-de-control-zh/releases/latest",
     ]
     assert result["latest"] == "0.3.0"
     assert result["download_url"] == ""
@@ -429,7 +428,6 @@ def test_check_does_not_install_an_older_release_when_latest_has_no_asset(update
 
 def test_check_network_failure_returns_error_status(updater, monkeypatch):
     monkeypatch.setattr(updater, "read_version", lambda: "0.1.0")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
 
     def boom(url, accept):
         raise OSError("no network")
@@ -445,7 +443,6 @@ def test_check_network_failure_returns_error_status(updater, monkeypatch):
 
 def test_check_caches_per_session(updater, monkeypatch):
     monkeypatch.setattr(updater, "read_version", lambda: "0.1.0")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
     monkeypatch.setattr(updater, "_plugin_name", lambda: "Panel de Control")
     calls = {"n": 0}
 
@@ -548,7 +545,6 @@ def test_check_404_is_benign(updater, monkeypatch):
     import urllib.error
 
     monkeypatch.setattr(updater, "read_version", lambda: "0.1.0")
-    monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
 
     def not_found(url, accept):
         raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)

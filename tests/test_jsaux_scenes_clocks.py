@@ -75,3 +75,6 @@ def test_dates_follow_the_panel_language():
     assert short_date(wednesday, {"lang": "de"}) == "MI 25"
     assert long_date(wednesday, {"lang": "pt-BR"}) == "QUA 25 NOV"
     assert long_date(wednesday, {}) == "WED 25 NOV"
+    # The pixel font has no Chinese glyphs, so the clock falls back to English.
+    assert long_date(wednesday, {"lang": "zh-CN"}) == "WED 25 NOV"
+    assert short_date(wednesday, {"lang": "zh"}) == "WED 25"

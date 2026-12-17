@@ -381,6 +381,69 @@
 * Sur les appareils Snapdragon, vous pouvez effacer la limite de charge enregistrée si le système ne la reconnaît plus.
 * Les rapports détaillent davantage la luminosité, le HDR, les ventilateurs et les plantages de Steam, même après un redémarrage.
 
+### 简体中文
+
+#### 超分辨率工具新增五款游戏支持
+
+* Monster Hunter: World 现已支持 FSR 4.1.2。修复旧安装时可以保留原有设置。
+* Digimon Story Time Stranger 现已支持 FSR 4.1.2，并可在游戏中调整画质。
+* Grand Theft Auto IV: The Complete Edition 现可在 Vulkan 下使用 FSR 4.1.2。
+* Warhammer 40,000: Rogue Trader 现已支持 FSR 4.1.2 Lite。
+* DRAGON BALL: Sparking! ZERO 支持 FSR 4 和帧生成。
+* 对于 GTA IV 和 Sparking! ZERO，控制面板会自动添加或移除所需的 Steam 启动项，不会改动你自己的启动项。
+
+#### 四款游戏重新完成实测
+
+* Elden Ring 已在离线模式下测试 FSR 4.1.2 Lite 和 ×2 帧生成。
+* 重新安装后，控制面板不再为 Vulkan 下的 Red Dead Redemption 2 启用 FSR 2。已测试 FSR 4.1.2 Lite 搭配 Mako ×2。
+* 已测试 Resident Evil 4 Remake 的超分辨率功能。在 Windows 下，控制面板会提示缺失的文件。
+* 已测试 Horizon Zero Dawn Complete Edition 使用 DittoSR 0.7.1、不启用帧生成的情况。
+
+#### 超分辨率工具与游戏库
+
+* 在 Decky 中，八款性能与超分辨率模组现在可以直接从超分辨率工具页面安装。
+* 即使没有显示“开始游戏”，也可以从 Steam 游戏菜单打开超分辨率工具和启动项设置。
+* 在 SteamOS 中，可以选择经过该游戏实测的 Proton 版本，更新后也能切回自动选择。
+* OptiScaler 现在可以选择 DittoSR 0.7.1，指示器不再将其误认为 FSR。
+* 指示器会显示当前使用的超分辨率工具，不再沿用上次游戏的模型信息。
+* Radeon RX 9000 系列显卡默认使用 FSR 4.1.2 FP8，仍然可以选择 INT8。
+* 在 Linux 上使用 Mako 5.5 时，可以为每款游戏选择鲜艳度、清晰度、褐色或黑白效果。
+* 通过 Flatpak 版 Heroic 启动游戏时，Mako 5 可以使用该游戏的配置。
+* 即使切换回其他工具，Lossless Scaling 也会保留每款游戏的设置。
+* 如果导入 Lossless Scaling 设置失败，会恢复原始文件。
+* 即使 Steam 没有响应，也会保留你的启动项。
+* 已检查 Linux 下的 AppImage 检测逻辑。Unifideck 中尚未安装的 EA 游戏不再显示为原生游戏。
+* Windows 现在会列出已注册的 Xbox 游戏和非 Steam 游戏快捷方式。过长的启动项不再导致其他游戏被隐藏。
+* 在 Windows 上，控制面板会检查 DBSZ 文件，并跳过受保护或无法区分的游戏安装副本。
+* 在 Halo 中，反作弊启动器不再被列为超分辨率工具的安装目标。
+
+#### 手柄、显示与主题
+
+* 在 Steam Deck 上，可以为 L4、L5、R4 和 R5 分配截图或按键操作，支持全局设置或按游戏设置。Steam Input 的按键映射保持不变。
+* 即使手柄在开机后较晚才被识别，Steam Deck 快捷键仍然可以使用。
+* ZOTAC ZONE 的左侧背键恢复正常，且不会改变右侧背键的映射。
+* 在运行 SteamOS 的 Legion Go 2 上，如果开机时没有识别到手柄，控制面板会尝试重新连接。
+* 如果只为某款游戏启用了 HDR，退出游戏后会恢复 SDR，即使显示器响应较慢也不受影响。
+* 如果 Steam 提供自适应亮度，可以在亮度滑块旁将其关闭，让手动亮度在重启后保持不变。
+* 在下载模式下屏幕刚唤醒时调整亮度，会在本次会话中保留新的亮度。
+* 其他卡片加载时，快捷菜单中选中的选项不再移出屏幕。
+* 修复启用 Duo 后返回快捷菜单出现黑屏的问题。在 Duo 0.9.0 中，自定义主页不再导致主页重新加载。
+* 如果环境音悬浮迷你播放器消失，手柄控制会交还给 Steam，播放也会继续。
+* 如果出现两个性能叠加层，可以只为当前游戏移除 MangoHud，而不丢失其他启动项。
+* Game Bar 现在明确说明：键盘主题适用于 Steam 键盘，而不是 Windows 键盘。
+
+#### 风扇、功耗与电池
+
+* 风扇曲线上的控制点可以单独拖动，即使多个点重叠也不受影响。
+* 连接外置 AMD 显卡时，如果能够区分两块 GPU，监控和风扇曲线会使用掌机自身的温度。
+* 在 Steam Deck 上，如果风扇本应旋转却连续六秒停转，SteamOS 会接管控制。
+* 在初代 Legion Go 上，如果设备温度已经降低而风扇仍保持高转速，系统会接管控制。
+* 停用或卸载控制面板时，会优先将风扇和功率控制交还给系统。
+* 在支持的设备上使用手动 TDP 时，短时爆发功能会显示游戏中的峰值功耗和当前持续功率限制。
+* 在 OneXFly F1 Pro 上，如果开机时无法读取功率限制，自动 TDP 可以使用 APU 的实测功耗。
+* 在 Snapdragon 设备上，如果系统不再识别已保存的充电上限，可以将其清除。
+* 报告包含更多关于亮度、HDR、风扇和 Steam 崩溃的信息，重启后仍然保留。
+
 ## [0.110.0](https://github.com/Hooandee/panel-de-control/compare/panel-de-control-v0.109.2...panel-de-control-v0.110.0) (2026-12-15)
 
 

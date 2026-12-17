@@ -28,6 +28,8 @@ _WORDS = {
     "fr": Words("EN JEU", "AUCUN JEU", "PRET", "PAUSE", ("LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"),
                 ("JAN", "FEV", "MAR", "AVR", "MAI", "JUN", "JUL", "AOU", "SEP", "OCT", "NOV", "DEC")),
 }
+#The 5x3 pixel font has no Chinese glyphs, so the Chinese clock falls back to English.
+_WORDS["zh"] = _WORDS["en"]
 LANGUAGES = tuple(_WORDS)
 
 

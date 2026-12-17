@@ -4,7 +4,7 @@ import { showModal } from "../navigation/showModal";
 
 import { useI18n } from "../i18n";
 import { theme } from "../theme";
-import { CATEGORIES, pick, pickTerm } from "../glossary/data";
+import { CATEGORIES, pick, pickTerm } from "../glossary/zhCN";
 import { FocusRoot } from "./FocusRoot";
 
 // showModal uses its own React root, so useI18n preserves the active language outside the provider.

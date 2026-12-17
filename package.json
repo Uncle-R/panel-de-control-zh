@@ -2,14 +2,14 @@
   "name": "panel-de-control",
   "version": "0.111.0",
   "description": "Panel de control definitivo para PCs portátiles: TDP, ventiladores y más.",
-  "repository": "https://github.com/Hooandee/panel-de-control",
+  "repository": "https://github.com/Uncle-R/panel-de-control-zh",
   "type": "module",
   "scripts": {
     "build": "rollup -c && rollup -c kiosk/rollup.config.mjs",
     "watch": "rollup -c -w",
     "typecheck": "tsc --noEmit",
     "test:fe": "vitest run",
-    "test:i18n": "vitest run src/i18n/catalog.test.ts src/i18n/detect.test.ts src/glossary/data.test.ts src/updater/editorial.test.ts src/updater/releaseNotes.test.ts src/updater/italian.test.ts src/updater/german.test.ts src/updater/brazilianPortuguese.test.ts src/updater/french.test.ts",
+    "test:i18n": "vitest run src/i18n/catalog.test.ts src/i18n/detect.test.ts src/glossary/data.test.ts src/glossary/zhCN.test.ts src/updater/editorial.test.ts src/updater/releaseNotes.test.ts src/updater/italian.test.ts src/updater/german.test.ts src/updater/brazilianPortuguese.test.ts src/updater/french.test.ts",
     "build:windows-theme-host": "rollup -c windows/theme-host/rollup.config.mjs"
   },
   "author": "Hooandee",

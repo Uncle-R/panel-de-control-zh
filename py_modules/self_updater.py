@@ -1,12 +1,10 @@
-"""Self-updater: check GitHub releases and install the latest zip in place.
+"""自动更新：检查 GitHub 发布版本并就地安装最新的 zip。
 
-Distributed outside the Decky store, so this lets users update from within the plugin.
-Every public function NEVER raises — it returns a status dict so the UI renders a message
-instead of hanging on a spinner.
+插件在 Decky 商店之外分发，用户可在插件内完成更新。
+公开函数返回状态字典而不抛出异常，让界面显示结果，避免一直等待。
 
-Repo-specific values are read at runtime, so this file is identical across plugins:
-  - repo slug  = package.json "name"   (matches the GitHub repo, e.g. "decky-colores")
-  - zip / dir  = plugin.json "name"    (release asset base name & installed dir name)
+更新源固定为 Uncle-R/panel-de-control-zh，与 package.json 的 name 无关。
+zip 资源名和安装目录名仍取自 plugin.json 的 name，以保持插件标识不变。
 """
 
 from __future__ import annotations
@@ -27,7 +25,8 @@ import decky
 from http_util import ssl_context  # top-level import (Decky adds py_modules to sys.path)
 from version import read_version
 
-_GITHUB_OWNER = "Hooandee"
+_GITHUB_OWNER = "Uncle-R"
+_GITHUB_REPO = "panel-de-control-zh"
 _UA = "decky-self-updater"
 
 # Session cache: only hit GitHub once per Steam session (force=True bypasses it).
@@ -48,7 +47,7 @@ def _read_json(path: Path) -> dict:
 
 
 def _repo_slug() -> str:
-    return str(_read_json(_plugin_dir() / "package.json").get("name", ""))
+    return _GITHUB_REPO
 
 
 def _plugin_name() -> str:

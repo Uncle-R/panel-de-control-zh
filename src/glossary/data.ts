@@ -31,7 +31,7 @@ export interface GlossaryCategory {
 
 /** Pick the text for the active language. Accepts a term or a category. */
 export function pick(entry: { es: string; en: string; it: string; de: string; ptBR: string; fr: string }, lang: Lang): string {
-  return lang === "pt-BR" ? entry.ptBR : entry[lang];
+  return lang === "pt-BR" ? entry.ptBR : lang === "zh-CN" ? entry.en : entry[lang];
 }
 
 export function pickTerm(entry: GlossaryTerm, lang: Lang): string {
