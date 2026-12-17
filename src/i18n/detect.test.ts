@@ -43,8 +43,12 @@ describe("steamLangToLang (seed the default from Steam's UI language)", () => {
     expect(steamLangToLang("fr")).toBe("fr");
   });
 
-  it("maps any other language to es (our default)", () => {
-    expect(steamLangToLang("schinese")).toBe("es");
+  it("将 Steam 简体中文映射为 zh-CN", () => {
+    expect(steamLangToLang("schinese")).toBe("zh-CN");
+  });
+
+  it("不支持的语言回退到 es", () => {
+    expect(steamLangToLang("japanese")).toBe("es");
   });
 
   it("degrades to es for null/blank/garbage", () => {
