@@ -1,291 +1,194 @@
-# Panel de Control
+# Panel de Control（简体中文）
 
-[简体中文](README.zh-CN.md) · **Español** · [English](README.en.md)
+**简体中文** · [Español](README.es.md) · [English](README.en.md)
+
+这是 [Panel de Control](https://github.com/Hooandee/panel-de-control) 的 **Uncle-R 中文发行分支**，由本分支维护中文翻译和适配。插件原作者及原文内容归属 **Hooandee**；下文依据 [README.en.md](README.en.md) 全文翻译，涉及作者开发、测试和反馈的说明均指上游作者。请从本分支的[最新发行版](https://github.com/Uncle-R/panel-de-control-zh/releases/latest)下载安装包。原有[中文说明入口](README.zh-CN.md)保留供兼容访问，默认首页以本文件为准。
 
 <p align="center">
-  <a href="https://github.com/Hooandee/panel-de-control/releases/latest"><img src="https://img.shields.io/github/v/release/Hooandee/panel-de-control?label=%C3%BAltima%20versi%C3%B3n&color=blue" alt="Última versión"></a>
-  <a href="https://github.com/Hooandee/panel-de-control/releases"><img src="https://img.shields.io/github/downloads/Hooandee/panel-de-control/total?label=descargas&color=brightgreen" alt="Descargas"></a>
+  <a href="https://github.com/Uncle-R/panel-de-control-zh/releases/latest"><img src="https://img.shields.io/github/v/release/Uncle-R/panel-de-control-zh?label=最新发行版&color=blue" alt="中文分支最新发行版"></a>
+  <a href="https://github.com/Uncle-R/panel-de-control-zh/releases"><img src="https://img.shields.io/github/downloads/Uncle-R/panel-de-control-zh/total?label=下载量&color=brightgreen" alt="中文分支下载量"></a>
 </p>
 
 <p align="center">
-  <a href="https://ko-fi.com/hooandee"><img src="https://img.shields.io/badge/Ko--fi-Inv%C3%ADtame%20un%20caf%C3%A9-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
-  <a href="https://www.patreon.com/hooandee"><img src="https://img.shields.io/badge/Patreon-Ap%C3%B3yame-FF424D?style=for-the-badge&logo=patreon&logoColor=white" alt="Patreon"></a>
-  <a href="https://www.youtube.com/channel/UCDsSJByXklp6xc_WwQJI7Lw/join"><img src="https://img.shields.io/badge/YouTube-Hazte%20miembro-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
-  <a href="https://discord.gg/x2ZNARy"><img src="https://img.shields.io/badge/Discord-%C3%9Anete-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
-  <a href="https://linktr.ee/hooandee"><img src="https://img.shields.io/badge/Todos%20mis%20enlaces-Linktree-43E660?style=for-the-badge&logo=linktree&logoColor=white" alt="Linktree"></a>
+  <a href="https://ko-fi.com/hooandee"><img src="https://img.shields.io/badge/Ko--fi-请作者喝杯咖啡-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white" alt="Ko-fi"></a>
+  <a href="https://www.patreon.com/hooandee"><img src="https://img.shields.io/badge/Patreon-支持原作者-FF424D?style=for-the-badge&logo=patreon&logoColor=white" alt="Patreon"></a>
+  <a href="https://www.youtube.com/channel/UCDsSJByXklp6xc_WwQJI7Lw/join"><img src="https://img.shields.io/badge/YouTube-成为会员-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
+  <a href="https://discord.gg/x2ZNARy"><img src="https://img.shields.io/badge/Discord-加入社区-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://linktr.ee/hooandee"><img src="https://img.shields.io/badge/原作者的所有链接-Linktree-43E660?style=for-the-badge&logo=linktree&logoColor=white" alt="Linktree"></a>
 </p>
 
-<h3 align="center">El centro de control que le faltaba a tu Handheld PC.</h3>
+<h3 align="center">为你的 PC 掌机补上缺少的控制中心。</h3>
 
-Panel de Control vive en el menú rápido de Steam y lo controla todo desde ahí: potencia,
-ventiladores, batería, pantalla, sonido, HUD, opciones de lanzamiento y temas que cambian por
-completo el aspecto de Steam. Todo sin salir del juego ni tocar la terminal.
+Panel de Control 集成在 Steam 的快速访问菜单中，从这里即可控制功耗、风扇、电池、显示、声音、HUD、启动选项，以及彻底改变 Steam 外观的主题。无需退出游戏，也无需打开终端。
 
-Lo hago yo, Hooandee, y cada cosa la pruebo en mis propias máquinas. Panel no se inventa datos.
-Si tu equipo no deja leer o cambiar algo, simplemente no aparece, y los números que ves son los
-reales.
+Hooandee 负责开发，并在自己拥有的设备上测试每项功能。Panel 不会编造数据：如果设备不允许读取或修改某项内容，对应选项就不会显示；你看到的数值都来自实际读数。
 
-Funciona con [Decky Loader](https://decky.xyz/) y está en español, inglés, italiano, alemán,
-portugués de Brasil y francés.
+插件基于 [Decky Loader](https://decky.xyz/) 运行。上游提供英语、西班牙语、意大利语、德语、巴西葡萄牙语和法语，本分支提供中文翻译与适配。
 
-## 🎬 Guías en vídeo
+## 🎬 视频指南
 
-| [![Panel de Control a fondo](https://img.youtube.com/vi/sDpXFTxG7NQ/hqdefault.jpg)](https://youtu.be/sDpXFTxG7NQ) | [![Cómo instalar temas](https://img.youtube.com/vi/aENDY4BFcRE/hqdefault.jpg)](https://youtu.be/aENDY4BFcRE) | [![Panel en ARM con Armada](https://img.youtube.com/vi/1BHufGK6nbo/hqdefault.jpg)](https://youtu.be/1BHufGK6nbo) | [![Tele, música y fondos con Ambiente](https://img.youtube.com/vi/tSKquRbJgeg/hqdefault.jpg)](https://youtu.be/tSKquRbJgeg) |
+视频使用西班牙语讲解，YouTube 的自动翻译字幕效果不错。
+
+| [![深入了解 Panel de Control](https://img.youtube.com/vi/sDpXFTxG7NQ/hqdefault.jpg)](https://youtu.be/sDpXFTxG7NQ) | [![如何安装主题](https://img.youtube.com/vi/aENDY4BFcRE/hqdefault.jpg)](https://youtu.be/aENDY4BFcRE) | [![通过 Armada 在 ARM 上运行 Panel](https://img.youtube.com/vi/1BHufGK6nbo/hqdefault.jpg)](https://youtu.be/1BHufGK6nbo) | [![使用 Ambient 播放电视、音乐和背景](https://img.youtube.com/vi/tSKquRbJgeg/hqdefault.jpg)](https://youtu.be/tSKquRbJgeg) |
 |:---:|:---:|:---:|:---:|
-| **El plugin a fondo** | **Cómo instalar temas** | **Panel en ARM con Armada** | **Tele, música y fondos** |
+| **深入了解插件** | **如何安装主题** | **通过 Armada 在 ARM 上运行 Panel** | **电视、音乐和背景** |
 
-## Qué hace
+## 功能介绍
 
-⚡ **Potencia.** El TDP con el rango real de tu equipo, presets a tu gusto y un perfil distinto
-para cada juego. El Auto-TDP sube o baja los vatios según lo que pida el juego, así tienes los FPS
-que necesitas sin gastar batería de más. Con TDP manual y una APU compatible, abre Boost para ver
-el pico medido en la partida y el límite sostenido que había en ese momento.
-En OneXFly F1 Pro, si RyzenAdj no puede leer los límites al arrancar, Auto-TDP usa el
-consumo medido cuando Panel identifica una única fuente de potencia de la APU.
+⚡ **功耗。** 在设备实际支持的范围内调整 TDP，按自己的喜好设置预设，并为每款游戏单独保存配置。自动 TDP 会根据游戏需求增减功耗，让你在达到目标 FPS 的同时避免浪费电量。在手动 TDP 模式下，若 APU 受支持，打开 Boost 即可查看本次会话测得的峰值及当时的持续功耗限制。
+在 OneXFly F1 Pro 上，如果 RyzenAdj 在启动时无法读取限制，且 Panel 能识别出唯一的 APU 功耗来源，自动 TDP 就会使用实测功耗。
 
-🌀 **Ventiladores.** Temperaturas y RPM en directo, y curvas que dibujas con el dedo. Con el uso
-aprende cómo se calienta cada juego y te propone una curva pensada para él.
-En ventiladores que solo ofrecen porcentaje, se muestra ese dato en lugar de RPM.
-En modo portátil, si Panel distingue la APU de una eGPU AMD con ventilador propio,
-usa los sensores de la portátil para el monitor y la curva.
-En la Legion Go original, si el ventilador sigue a 8500–10 000 RPM durante al menos un minuto con la
-APU fría y la curva al 50 % o menos, Panel devuelve el control al firmware.
-En Steam Deck, Panel comprueba que el ventilador gire tras reiniciarlo si la curva pide
-al menos 3000 RPM o la APU alcanza 85 °C. Si sigue a cero, devuelve el control al sistema.
-La curva personalizada de cada perfil se conserva al cambiar de modo y se recupera al volver a Personalizado.
-Al arrastrar un punto solo se mueve ese punto. Si hay varios superpuestos en la esquina
-superior derecha, arrástralos hacia la izquierda de uno en uno.
+🌀 **风扇。** 实时显示温度与转速（RPM），还可用手指绘制风扇曲线。随着使用时间增加，插件会学习每款游戏的发热情况，并推荐适合该游戏的曲线。
+对于仅报告百分比的风扇，显示该百分比而非 RPM。
+在掌机模式下，如果 Panel 能区分 APU 与自带风扇的 AMD 外置显卡（eGPU），监控和风扇曲线就会使用掌机本体的传感器。
+在初代 Legion Go 上，如果 APU 温度较低、曲线设定不高于 50%，而风扇仍以 8,500–10,000 RPM 持续运行至少一分钟，Panel 会将控制权交还固件。
+在 Steam Deck 上，重置后若曲线要求至少 3,000 RPM，或 APU 达到 85 °C，Panel 会检查风扇是否转动。如果转速持续为零，Panel 会将控制权交还系统。
+切换模式时，每个配置都会保留其自定义曲线，返回“自定义”模式时会恢复。
+拖动一个控制点不会改变相邻点的位置。如果多个点重叠在右上角，可逐个向左拖开。
 
-🎨 **Pantalla.** Colores de un toque (Nativo, Cine, Vivo, Cómodo) o ajuste fino si te gusta
-trastear, aspecto OLED para pantallas LCD, modo nocturno con horario y HDR donde el panel lo
-permite. Si Panel activa el HDR para un juego y confirma el cambio, al salir vuelve a SDR
-cuando el perfil global lo pide.
+🎨 **显示。** 一键切换色彩模式（原生、影院、鲜艳、舒适），也可进行精细调整；支持为 LCD 屏幕提供 OLED 风格效果、定时夜间模式，以及在屏幕支持时启用 HDR。
+如果 Panel 为某款游戏启用 HDR 并确认切换成功，退出游戏时会在全局配置要求使用 SDR 的情况下恢复 SDR。
 
-🎧 **Sonido.** Un ecualizador de verdad para todo el sistema, con presets, diez bandas, curvas
-separadas para altavoz y auriculares, realce de graves y nivelado de volumen.
+🎧 **声音。** 真正的系统级均衡器，提供预设、十段调节、扬声器与耳机独立曲线、低音增强和音量均衡。
 
-🔋 **Sistema.** Salud de la batería y límite de carga, CPU, frecuencia de la GPU, brillo y volumen
-exactos, y un Modo Descarga para dejar el equipo bajando juegos gastando lo mínimo, con la
-pantalla apagada hasta que lo tocas. Si ajustas el brillo en Panel al despertar, el Modo
-Descarga recuerda el nuevo nivel durante esa sesión. Si Steam ofrece brillo adaptativo, puedes
-desactivarlo junto al control de brillo para conservar el nivel manual al reiniciar.
-Si un dispositivo Snapdragon deja de ofrecer el límite de carga tras dos intentos sin confirmar,
-Panel te avisa y permite borrar la preferencia guardada.
+🔋 **系统。** 查看电池健康度、设置充电上限、控制 CPU 和 GPU 频率、精确调整亮度与音量。“下载模式”可让设备以尽可能低的功耗持续下载游戏，屏幕会保持关闭，直到你触碰设备。
+唤醒后若在 Panel 中调整亮度，下载模式会在本次会话中记住新的亮度。如果 Steam 支持自适应亮度，可以在亮度滑块旁将其关闭，让手动设置在重启后仍然保留。
+在 Snapdragon 设备上，如果两次尝试均未确认成功，之后设备也不再提供充电上限功能，Panel 会发出提示，并允许清除已保存的偏好设置。
 
-📊 **HUD.** Elige entre MangoHud o el HUD propio del panel, con 11 plantillas, 34 estilos y un editor
-completo con mando: qué métricas salen, dónde, con qué forma y colores, probado sobre tus propias
-capturas de Steam. Para ver solo dos cifras, añade FPS y elige una temperatura de CPU, GPU o batería
-en **Añadir → Temperaturas**. Cada temperatura depende del sensor de tu dispositivo y se puede
-mostrar sin el porcentaje de carga. **Autonomía** reúne porcentaje, tiempo restante y potencia de batería;
-**Sesión** muestra la hora, la duración de la partida y el total jugado. La píldora compacta de batería
-cambia la autonomía por el estado al cargar. Desde el editor puedes añadir FPS/W (solo en descarga)
-y el margen respecto a 30, 40 o 60 FPS: un valor negativo indica que el último fotograma llegó tarde.
-En **Fondo de prueba**, elige Automático, Escena oscura o Escena clara en la primera fila, o usa una captura o una imagen de la biblioteca.
-En **HUD v2 → Atajo del HUD**, pulsa y suelta uno o varios botones del mando o teclas para alternar el
-HUD activo sin abrir el menú. El atajo sirve para todos los juegos y cada partida empieza con el
-HUD visible si está activado. Elige una combinación que el juego y Steam no utilicen.
-El HUD v2 se oculta mientras Steam te pide confirmar la salida del juego.
+📊 **HUD。** 可选择 MangoHud 或 Panel 自带的 HUD，提供 11 个模板、34 种样式，以及完全支持手柄操作的编辑器：自行决定显示哪些指标、显示位置、形状与颜色，并在自己的 Steam 截图上预览。
+如果只想显示两个数值，可添加 FPS，再到 **添加 → 温度** 中选择 CPU、GPU 或电池温度。各温度取决于设备提供的传感器，可单独显示而不附带负载或电量百分比。
+**电池续航**显示电量、预计剩余时间和电池功率。**会话**显示时钟、本次会话时长和累计游玩时长。紧凑型电池胶囊在接通电源时，会从续航时间切换为充电状态。
+在编辑器中还可添加 FPS/W（仅放电时）或相对于 30、40、60 FPS 的帧时间余量。负值表示上一帧未达到目标。
+在**测试背景**第一行可选择自动、暗场景或亮场景，也可使用截图或游戏库图片。
+当 Steam 要求确认退出游戏时，HUD v2 会隐藏。
+在 **HUD v2 → HUD 快捷键**中，按下并松开手柄按钮或键盘按键，即可在不打开菜单的情况下切换 HUD 显示。快捷键适用于所有游戏。如果已启用 HUD，每次会话开始时都会显示。请选择 Steam 和游戏均未占用的快捷键。
 
-🚀 **Parámetros.** Las opciones de lanzamiento de cada juego convertidas en interruptores con su
-explicación. FSR4, HDR, escalado y compañía, pero solo lo que tu versión de Proton soporta.
-En la biblioteca de Steam, abre el menú de un juego para acceder directamente a **Parámetros de lanzamiento** o **Escaladores**.
-Si ves dos HUD, puedes quitar MangoHud de los parámetros de ese juego y volver a abrirlo.
+🚀 **启动选项。** 将每款游戏的启动选项变成附带通俗说明的开关，包括 FSR4、HDR、缩放等，但只提供当前 Proton 版本支持的选项。
+在 Steam 游戏库中打开游戏菜单，即可直接进入**启动选项**或**超分辨率**。
+如果看到两套 HUD，可从该游戏的启动选项中移除 MangoHud，然后重新启动游戏。
 
-En SteamOS, la ficha indica la versión de Proton probada con tu compilación del juego. Si está instalada y Steam elige Proton automáticamente, puedes seleccionarla desde Panel. **Volver al Proton automático** sigue disponible aunque el juego se actualice.
+在 SteamOS 上，游戏页面会显示针对当前游戏构建版本测试过的 Proton 版本。如果该版本已安装，且 Steam 正在自动选择 Proton，就可以在 Panel 中选用它。游戏更新后，仍可使用**恢复自动选择 Proton**。
 
-🎮 **Escaladores.** Elige un juego instalado para configurar su escalado y la generación de frames.
-Activa el mod con el juego cerrado. En Decky, Panel de Control descarga los paquetes compatibles de Steam Deck Base y GitHub, comprueba los archivos e instala la edición de Steam. Si la página requiere tu intervención, pulsa **Descargar** y guarda el archivo en Descargas sin descomprimirlo. La instalación continúa automáticamente. También puedes elegir un archivo que ya tengas. Al desactivar Eclipse se recuperan los originales, respetando las actualizaciones de Steam.
-Una estrella marca el modo y el modelo probados para ese juego y equipo, aunque elijas otros. Por ejemplo, en Steam Deck LCD marca OptiScaler en Deep Rock Galactic y DLL en Resident Evil Requiem.
-Cuando aplica, la ficha indica qué elegir en el juego justo encima de Activar.
-En Linux, «Añadir un mod» permite elegir una DLL suelta o un archivo ZIP, 7z o RAR para ese juego.
-La píldora distingue el perfil configurado del escalador que confirma el registro. La versión aparece
-cuando OptiScaler registra su inicialización o confirma la creación del contexto DX12 del controlador.
-Si el registro omite la variante, consulta la marca de agua de OptiScaler para identificar FSR4-i8
-(INT8), FSR4-i8-2 (INT8 RDNA2), FSR4L-i8 (INT8 Lite) o FSR3.
-En juegos DirectX 12 compatibles con DLSS Frame Generation, puedes elegir HelixSR-FG ×2 junto a Apex ANR. Activa DLSS Frame Generation dentro del juego.
-[Notas de OptiScaler 0.9.5](https://github.com/optiscaler/OptiScaler/releases/tag/v0.9.5)
-En Linux, los perfiles compatibles con un plan Vulkan ofrecen Vulkan nativo en Avanzado. Es un
-ajuste experimental que usa el controlador Vulkan disponible. Al apagarlo recuperas el puente D3D12.
-Si las opciones de lanzamiento ya activan FSR 4 o generación de frames de GE-Proton, Panel conserva
-esos ajustes hasta que confirmes un reemplazo. Retirar el escalador recupera los valores que Panel
-sustituyó, siempre que no los hayas editado después.
-La lista también reconoce juegos instalados en otras bibliotecas de Steam.
-Si en Linux no se encuentra la carpeta del juego, usa «Elegir .exe a mano» y selecciona su ejecutable dentro de la biblioteca de Steam.
-Si falta parte de la instalación de Lossless Scaling, «Reparar» conserva el perfil del juego.
-Si vuelves a la configuración de otra herramienta, Panel guarda tus ajustes de Lossless Scaling. Los recuperas al reactivar cada juego.
+🎮 **超分辨率。** 星标会标出在该游戏和设备上测试过的模式与模型，即使你选择了其他选项也会保留。例如在 Steam Deck LCD 上，Deep Rock Galactic 标记为 OptiScaler，Resident Evil Requiem 标记为 DLL。
+关闭游戏后启用模组。在 Decky 上，Panel de Control 会从 Steam Deck Base 和 GitHub 下载兼容的软件包、校验文件，并安装 Steam 版。如果网站需要你操作，请选择**下载**，将压缩包保存到“下载”文件夹，不要解压。Panel de Control 会检测文件并继续安装。也可选择已有的压缩包。关闭 Eclipse 时会恢复原始文件，同时保留 Steam 更新。
+在 Linux 上，可通过“添加模组”为该游戏选择单独的 DLL 文件，或 ZIP、7z、RAR 压缩包。
+适用时，“启用”按钮上方会显示游戏内菜单的操作提示。
+状态徽章会区分已配置的方案与日志确认的超分辨率方案。当 OptiScaler 记录初始化信息，或确认已创建 DX12 驱动上下文时，会显示版本。
+如果日志未写明变体，请通过 OptiScaler 的水印识别 FSR4-i8（INT8）、FSR4-i8-2（RDNA2 INT8）、FSR4L-i8（INT8 Lite）或 FSR3。
+在支持 DLSS Frame Generation 的兼容 DirectX 12 游戏中，可将 HelixSR-FG ×2 与 Apex ANR 搭配使用。请在游戏内启用 DLSS Frame Generation。
+[OptiScaler 0.9.5 发行说明](https://github.com/optiscaler/OptiScaler/releases/tag/v0.9.5)
+在 Linux 上，带有 Vulkan 游戏方案的受支持配置会在“高级”中提供“原生 Vulkan”。该实验性选项使用可用的 Vulkan 驱动，关闭后会恢复 D3D12 桥接。
+如果启动选项已启用 GE-Proton 的 FSR 4 或帧生成，Panel 会保留这些设置，直到你确认替换。移除超分辨率组件时，只要你没有自行修改过相关设置，Panel 就会恢复此前被它替换的设置。
+选择已安装的游戏即可配置超分辨率和帧生成。列表也能识别安装在其他 Steam 游戏库文件夹中的游戏。
+在 Linux 上，如果找不到游戏文件夹，请选择**手动选择 .exe**，并选中该游戏在 Steam 游戏库中的可执行文件。
+如果 Lossless Scaling 安装缺少部分文件，“修复”会保留游戏配置。
+如果切换回其他工具的配置，Panel 会保存你的 Lossless Scaling 设置，并在重新启用各款游戏时恢复。
 
-En Steam con Proton x86-64, Panel prepara Monster Hunter: World y Digimon Story Time Stranger para FSR 4.1.2 en las versiones compatibles. En Digimon, cambia la calidad con **Inicio → DigimonDLSS → Mode**. En Elden Ring, importa el archivo de [ERSS 6.2.0](https://www.patreon.com/huutaiii/posts/erss-v6-free-for-125972766) para usar FSR y generación de frames sin conexión. Abre sus ajustes con **F1**.
+在使用 x86-64 Proton 的 Steam 上，Panel 会为受支持构建版本的 Monster Hunter: World 和 Digimon Story Time Stranger 配置 FSR 4.1.2。在 Digimon 中，通过 **Home → DigimonDLSS → Mode** 调整画质。在 Elden Ring 中，导入 [ERSS 6.2.0 压缩包](https://www.patreon.com/huutaiii/posts/erss-v6-free-for-125972766)，即可离线使用 FSR 和帧生成。按 **F1** 打开其设置。
 
-**Resident Evil 4 Remake en Windows**. Con el juego cerrado, selecciona el ZIP de [UpscalerBasePlugin 1.1.2](https://www.nexusmods.com/site/mods/502?tab=files&file_id=2293) en la ficha antes de activar el escalador. Desactiva FSR 2 en el juego. Para cambiar la calidad, cierra el juego, elige el ajuste en Panel y vuelve a abrirlo.
+**Windows 上的 Resident Evil 4 Remake。** 关闭游戏，在游戏页面中选择 [UpscalerBasePlugin 1.1.2 ZIP](https://www.nexusmods.com/site/mods/502?tab=files&file_id=2293)，然后再启用超分辨率。请在游戏内关闭 FSR 2。若要调整画质，请关闭游戏，在 Panel 中选择预设，再重新启动游戏。
 
-**GTA IV: The Complete Edition en Proton**. En la versión 14009960, activa DLSS-IV en Escaladores. Panel de Control instala DLSS-IV 1.3.0 y FusionFix 5.1.2 con FSR y Vulkan. No instales otra copia encima. Mantén desactivado el antialiasing de FusionFix. Mako es opcional.
+**Proton 上的 GTA IV: The Complete Edition。** 在构建版本 14009960 上，于“超分辨率”中启用 DLSS-IV。Panel de Control 会安装 DLSS-IV 1.3.0 和 FusionFix 5.1.2，并配合 FSR 与 Vulkan 使用。请从干净的游戏文件夹开始。保持 FusionFix 的抗锯齿关闭。Mako 为可选项。
 
-**Sparking! ZERO en Proton y Windows**. En la versión 26908194, desactiva otros inyectores y descarga el [ZIP principal de DBSZ Upscaler 1.4.0](https://www.nexusmods.com/dragonballsparkingzero/mods/1551?tab=files&file_id=3903) desde su ficha. El mod empieza con FSR 4 INT8. Para activar también la generación de frames, usa **F5 → Enable Frame Generation**.
+**Proton 和 Windows 上的 Sparking! ZERO。** 在构建版本 26908194 上，关闭其他注入器，并从游戏卡片下载 [DBSZ Upscaler 1.4.0 主 ZIP 包](https://www.nexusmods.com/dragonballsparkingzero/mods/1551?tab=files&file_id=3903)。该模组默认使用 FSR 4 INT8。如需可选的帧生成，请使用 **F5 → Enable Frame Generation（启用帧生成）**。
 
-Para ambos juegos, Panel de Control añade los parámetros necesarios en Steam y retira solo los que añadió al desactivar el mod. Si ya tenías el mod instalado desde Escaladores, abre su ficha con el juego cerrado.
+对于上述两款游戏，Panel de Control 会添加必需的 Steam 启动选项，并在禁用模组时仅移除自己添加的内容。对于已有的安装，请在游戏关闭时打开游戏卡片。
 
-**Rogue Trader en Proton**. Arranca el juego una vez y ciérralo. En la versión 27392449, activa EnhancedGraphics 2.2. Panel de Control descarga el mod y la DLL de NVIDIA y prepara el escalador seleccionado. El prefijo debe estar en la biblioteca del juego. Puedes cambiar la calidad en **Ctrl+F10 → EnhancedGraphics → DLSS**. El escalador y el mod se desactivan por separado.
+**Proton 上的 Rogue Trader。** 先启动游戏一次并关闭。在构建版本 27392449 上启用 EnhancedGraphics 2.2。Panel de Control 会下载模组和 NVIDIA DLL，并配置所选的超分辨率方案。兼容前缀必须位于该游戏的 Steam 游戏库中。通过 **Ctrl+F10 → EnhancedGraphics → DLSS** 调整画质。超分辨率组件与模组需要分别禁用。
 
-En Radeon RX 9000, Panel da prioridad a FSR 4.1.2 FP8. Si falla, puedes elegir INT8. Para usar **DittoSR 0.7.1**, selecciona su entrada de OptiScaler. Panel espera a que DittoSR confirme que procesó un fotograma antes de marcarlo como activo.
+在 Radeon RX 9000 上，Panel 优先使用 FSR 4.1.2 FP8。如果失败，可选择 INT8。如需使用 **DittoSR 0.7.1**，请选择对应的 OptiScaler 条目。Panel 会等待 DittoSR 确认已处理一帧后，才将其报告为已启用。
 
-Con Mako 5.5 en Linux puedes elegir por juego Vibrancia, Claridad, Sepia o Blanco y negro. Cierra el juego antes de cambiar los efectos.
+在 Linux 上使用 Mako 5.5 时，可为每款游戏选择自然饱和度（Vibrance）、清晰度（Clarity）、棕褐色（Sepia）或黑白（Black and white）效果。修改效果前请关闭游戏。
 
-En Linux, si otro programa ya tiene una configuración de Mako para el juego, Panel de Control guarda la suya por separado. En Windows, si eliges un ejecutable de otra carpeta, Panel de Control comprueba la nueva instalación de OptiScaler antes de retirar la anterior. En modo DLL, la elección conserva las bibliotecas ya instaladas.
+在 Linux 上，如果其他应用已为游戏配置 Mako，Panel de Control 会单独保存自己的配置。在 Windows 上，如果选择另一个文件夹中的可执行文件，Panel de Control 会先验证新的 OptiScaler 安装，再移除旧安装。在 DLL 模式下，选择可执行文件会保留已安装的库。
 
-Con XeFG en Linux, la vista en partida muestra el límite que comunica el motor cuando es inferior al multiplicador elegido. Killer Instinct para Windows conserva su FSR 2 integrado. Panel de Control deja la selección de un reemplazo en modo manual. El diagnóstico indica cuándo el juego rechaza texturas o no entrega vectores de movimiento.
+在 Linux 上使用 XeFG 时，如果运行时报告的上限低于所选倍率，游戏内视图会显示该上限。Windows 上的 Killer Instinct 会保留其内置 FSR 2，由玩家自行选择替代方案。诊断信息会指出被拒绝的纹理和缺失的运动矢量。
 
-🧹 **Limpieza.** Descubre cuánto ocupan la Shader Cache y los prefijos de tus juegos y recupera
-espacio en un momento.
+🧹 **清理。** 查看游戏着色器缓存（Shader Cache）与兼容前缀占用的空间，并快速释放。
 
-🌄 **Ambiente.** Tus propios fondos en Inicio y un reproductor de música, radio, YouTube, Twitch y
-tele que sigue sonando mientras juegas. Más abajo te lo cuento.
+🌄 **Ambient。** 为主页设置自己的背景，并使用可在游戏中持续播放的音乐、电台、YouTube、Twitch 和电视播放器。详见下文。
 
-✨ **Temas.** Cambia la cara de Steam por completo con temas que se instalan y se actualizan desde
-el propio Panel. La ficha de Cromo muestra el carrusel de carátulas y los atajos para jugar y ver
-los detalles de cada juego. Los que están en acceso anticipado salen con la etiqueta Early y se instalan
-desde su zip. Los temas compatibles pueden mostrar tu modelo de portátil en pantalla.
-Si las carátulas de Cromo cambian sin deslizarse o Duo no anima los menús o la pantalla de carga, abre el escudo de Temas para comprobar si Steam detecta movimiento reducido.
-Panel evita una pantalla negra al volver al menú rápido tras activar Duo con Decky. Con Duo 0.9.0 también conserva Inicio mientras aplica los cambios de aspecto.
+✨ **主题。** 直接在 Panel 中安装和更新主题，全面改变 Steam 的外观。Cromo 卡片会展示封面轮播，并说明如何启动游戏或打开游戏详情。抢先体验主题会带有 Early 标签，并通过 ZIP 包安装。兼容主题可在屏幕上显示掌机型号。
+如果 Cromo 的封面切换时没有滑动动画，或 Duo 的菜单、加载画面静止不动，请打开“主题”中的盾牌入口，检查 Steam 是否检测到“减少动态效果”。
+通过 Decky 启用 Duo 后，Panel 会防止返回快速访问菜单时出现黑屏。使用 Duo 0.9.0 时，应用外观更改期间也会保持主页挂载。
 
-🎮 **Mandos (beta).** Remapeo con Handheld Daemon e InputPlumber. En Steam Deck con
-InputPlumber instalado pero inactivo, puedes añadir capturas o teclas a L4, L5, R4 y R5
-para todos los juegos o para uno solo. Si Steam Input ya usa ese botón, pueden ejecutarse ambas acciones.
-En Zotac Zone, Panel también reconoce la paleta izquierda a partir del mapa de teclas de InputPlumber 0.78.0 y 0.79.0.
-En Legion Go 2 con SteamOS, si InputPlumber pierde el mando al arrancar y agota sus reintentos,
-Panel puede reiniciar el servicio una vez en modo mando, sin juegos abiertos.
+🎮 **控制器（测试版）。** 通过 Handheld Daemon 和 InputPlumber 进行按键映射。在已安装但未启用 InputPlumber 的 Steam Deck 上，可为 L4、L5、R4 和 R5 分配截图或键盘按键，支持全局或按游戏设置。如果 Steam Input 已使用某个按钮，两项操作可能同时执行。
+在 Zotac Zone 上，Panel 也能根据 InputPlumber 0.78.0 和 0.79.0 的键位映射识别左侧背键。
+在运行 SteamOS 的 Legion Go 2 上，如果 InputPlumber 在开机时丢失控制器并耗尽重试次数，Panel 可在手柄模式且没有游戏运行时，重启该服务一次。
 
-🟪 **Accesorios.** Si llevas la carcasa JSAUX PIXEL en la Steam Machine, Panel la controla sin
-instalar nada más: relojes, arte animado, la carátula y los datos del juego al que estás jugando,
-el tiempo de tu ciudad, una mascota que reacciona a lo que haces y un modo dibujo para crear y
-animar lo tuyo con el mando. Las animaciones corren solas en la pantalla, así que su memoria
-apenas se toca. Experimental.
+🟪 **配件。** 如果你的 Steam Machine 装有 JSAUX PIXEL 面板，Panel 无需额外安装其他软件即可控制它：显示时钟、动画作品、当前游戏的封面与统计数据、所在城市的天气，以及会对操作作出反应的宠物；还可使用绘画模式，通过手柄创作并制作动画。动画在显示屏上独立播放，因此几乎不会触及其内存。此功能为实验性功能。
 
-🧩 **A tu manera.** Ordena y oculta pestañas, crea tus propias vistas y elige el color de acento.
-Todo se maneja con el mando, y las actualizaciones llegan solas al menú rápido.
+🧩 **随心定制。** 调整标签页顺序、隐藏标签页、创建自己的视图并选择强调色。所有功能均可通过手柄操作，更新提示也会自动出现在快速访问菜单中。
 
-## 📺 Ambiente
+## 📺 Ambient
 
-Pon de fondo en Inicio tus fotos, tus vídeos o el arte de tus juegos, y al pasar por un juego deja
-que suene su banda sonora o se vea su tráiler, y elige cuál de los dos manda. Si no se leen bien las
-portadas, difumina u oscurece el fondo, o añade una viñeta, con la intensidad que quieras.
+在主页背景中放上自己的照片、视频或游戏美术图；选中某款游戏时，播放它的原声音乐或预告片，并选择两者中哪一个优先。如果封面看不清，可按需模糊或调暗背景，也可添加暗角，自由调整强度。
 
-Si has elegido conservar el fondo de un tema, Ambiente te permite recuperarlo para Panel con
-**Mostrar el mío igualmente**, sin perder tus imágenes ni la configuración.
+如果此前选择保留主题背景，可通过**仍然显示我的背景（Show mine anyway）**让 Ambient 重新为 Panel 接管背景，同时保留你的图片和设置。
 
-Además es un reproductor para todo: tu música, radios de todo el mundo en un mapa, YouTube, Twitch
-o canales de tele con listas M3U. Lo pones en cola, eliges repetir o aleatorio y te lo llevas a la
-partida en un mini reproductor que manejas con el mando. Si Steam retira el mini reproductor,
-el mando vuelve a Steam y la reproducción continúa. Y para no escribir enlaces con la
-cruceta, escaneas un QR con el móvil y los mandas desde ahí.
+它也是一个全能播放器：播放本地音乐、地图上的世界各地电台、YouTube、Twitch，或 M3U 列表中的电视频道。将内容加入队列，选择循环或随机播放，然后通过手柄控制的迷你播放器带入游戏。如果 Steam 移除迷你播放器，手柄控制权会返回 Steam，播放则继续。无需用方向键输入链接，只需用手机扫描二维码，再从手机发送链接。
 
-Viene apagado, así que Steam se queda como siempre hasta que lo enciendes. En el
-[vídeo](https://youtu.be/tSKquRbJgeg) lo ves en marcha.
+该功能默认关闭，因此在你启用之前，Steam 会保持原样。[视频](https://youtu.be/tSKquRbJgeg)展示了实际效果。
 
-## 📱 También en ARM
+## 📱 也支持 ARM
 
-Panel no es solo para PC. Con Armada también funciona en consolas ARM, reconoce el modelo y el chip
-y solo te enseña lo que ese hardware permite tocar. En el [vídeo](https://youtu.be/1BHufGK6nbo)
-explico cómo montarlo paso a paso.
+Panel 不仅适用于 PC。通过 Armada，它也能在 ARM 掌机上运行，识别设备型号和芯片，并且只显示硬件允许控制的项目。[视频](https://youtu.be/1BHufGK6nbo)逐步介绍了配置过程。
 
-El dial de Potencia mueve la CPU y la GPU juntas o por separado: si un juego tira de gráfica, puedes
-bajar la CPU y dejar la GPU arriba.
+功耗旋钮可联动或分别调整 CPU 与 GPU：如果游戏更依赖图形性能，就可以降低 CPU，同时让 GPU 保持较高水平。
 
-Y si tienes una AYN Thor, Panel puede usar la pantalla de abajo como panel táctil mientras juegas en
-la de arriba.
+如果你拥有 AYN Thor，Panel 还可将下屏用作触控面板，让你在上屏游玩。
 
-## 🪟 También en Windows
+## 🪟 也支持 Windows
 
-Panel llega a Windows en early access, como widget de Xbox Game Bar y como app. Los temas ya
-funcionan en el Big Picture de Steam igual que en Linux, sin CSS Loader: se instalan, se activan y
-se ajustan desde el propio Panel. Los temas de teclado cambian el teclado en pantalla de Steam.
-Windows conserva su propio teclado táctil. El resto de secciones enseña lo que lee tu equipo y se irá abriendo
-poco a poco. En Temas eliges el aspecto del propio Panel: Cristal, Instrumento o Editorial. Si algo
-no funciona como esperabas, desde Ajustes puedes mandarme un reporte.
+Panel 正以抢先体验形式登陆 Windows，提供 Xbox Game Bar 小组件和独立应用。主题已可像 Linux 上一样用于 Steam 大屏幕模式，无需 CSS Loader：直接在 Panel 中安装、启用和调整即可。键盘主题用于改变 Steam 屏幕键盘的样式；Windows 自带的触摸键盘保持不变。其他功能区会显示设备实际报告的信息，并逐步开放。在“主题”中还可选择 Panel 自身的外观：玻璃（Glass）、仪表（Instrument）或编辑风格（Editorial）。如果功能未按预期工作，可从“设置”向原作者发送报告。
 
-En **Ajustes → Actualizaciones** puedes consultar las novedades e instalar la última versión sin
-perder tus ajustes. La búsqueda diaria es opcional. Tú decides cuándo instalar.
+在**设置 → 更新**中，可阅读发行说明并安装最新版本，不会丢失设置。每日检查为可选项，由你决定何时安装。
 
-Con Cromo en Big Picture, pulsa el botón Xbox una vez para abrir Game Bar o dos veces seguidas
-para abrir el menú de Steam. Dentro de un juego, la doble pulsación abre el menú de pausa.
+在大屏幕模式中使用 Cromo 时，按一次 Xbox 键打开 Game Bar，快速连按两次打开 Steam 菜单。在游戏中，双击会打开暂停菜单。
 
-## 🕹️ Equipos
+## 🕹️ 设备兼容性
 
-Lo pruebo todo en las máquinas que tengo en casa: **Steam Deck LCD y OLED, ROG Ally, ROG Ally X,
-ROG Xbox Ally X, Legion Go, Legion Go S, Legion Go 2 y MSI Claw 8 AI+**, y en ARM, **AYN Thor,
-AYN Odin 3, AYN Odin 2 Portal, Retroid Pocket 5, Retroid Pocket Nova y Anbernic RG Cube**.
+Hooandee 会在自己拥有的设备上测试所有功能：**Steam Deck LCD 和 OLED、ROG Ally、ROG Ally X、ROG Xbox Ally X、Legion Go、Legion Go S、Legion Go 2 和 MSI Claw 8 AI+**；ARM 设备包括 **AYN Thor、AYN Odin 3、AYN Odin 2 Portal、Retroid Pocket 5、Retroid Pocket Nova 和 Anbernic RG Cube**。
 
-Pero muchas más han recibido soporte: OneXFly Apex, GPD Win 5, GPD Win Mini, AOKZOE A1X, MSI Claw A8, MSI Claw 8 EX AI+,
-OneXPlayer X2 Mini Pro y unas cuantas más, incluso PC de sobremesa, la Steam Machine y la PS5 con Linux. Si tu
-equipo no está en la lista, Panel mira qué se puede controlar en él y te enseña eso.
+此外也已支持更多设备：OneXFly Apex、GPD Win 5、GPD Win Mini、AOKZOE A1X、MSI Claw A8、MSI Claw 8 EX AI+、OneXPlayer X2 Mini Pro 等，甚至包括台式 PC、Steam Machine，以及运行 Linux 的 PS5。如果你的设备不在列表中，Panel 会检测它能够控制的内容，并据此显示功能。
 
-En Linux, Panel reconoce la **AYANEO FLIP 1S DS** y muestra las RPM del ventilador
-si el kernel las publica mediante `ayaneo_ec`. En una instalación nueva, el control
-de TDP empieza activado. Al actualizar se conserva la preferencia guardada en Ajustes.
-Usa un solo gestor de TDP a la vez. Auto-TDP y el mantenimiento del TDP con batería
-baja tienen ajustes independientes. El ajuste de batería baja cede mientras Auto-TDP está activo. Panel usa RyzenAdj sin modificar
-y limita a 25 W los valores de STAPM, PPT rápido y PPT lento que aplica, tanto con
-batería como con cargador. Guarda los límites exactos antes de tomar el control
-y puede restaurarlos aunque superen los 25 W. Si cambia la fuente de alimentación
-o no se puede confirmar, Panel no escribe los límites guardados hasta confirmar
-de nuevo la fuente original. Esto restaura los valores guardados, no los de
-fábrica. Los controles de CPU, GPU y ventilador quedan a cargo del sistema o de
-las herramientas que ya uses.
+在 Linux 上，Panel 能识别 **AYANEO FLIP 1S DS**，并在内核通过 `ayaneo_ec` 提供数据时显示风扇 RPM。全新安装时默认启用 TDP 控制，更新会保留已保存的 TDP 设置。请一次只使用一个 TDP 管理工具。自动 TDP 与低电量 TDP 保持功能具有独立设置；自动 TDP 启用时，保持功能不生效。
+Panel 使用未修改的 RyzenAdj，无论电池供电还是接通电源，写入的 STAPM、快速 PPT 和慢速 PPT 目标均限制为 25 W。接管前会保存读取到的精确限制，即使这些限制超过 25 W，也能恢复。如果供电来源发生变化或无法确认，在重新确认原供电来源之前，Panel 不会写入已保存的限制。这恢复的是先前保存的快照，并非出厂默认值。CPU、GPU 和风扇控制仍由系统或你已有的工具负责。
 
-## 📦 Instalación
+## 📦 安装
 
-Con [Decky Loader](https://decky.xyz/) instalado:
+先安装 [Decky Loader](https://decky.xyz/)，然后：
 
-1. Descarga `Panel de Control.zip` de la [última versión](https://github.com/Hooandee/panel-de-control/releases/latest).
-2. En Decky, entra en **Modo desarrollador → Instalar plugin desde ZIP** y elige el archivo.
+1. 从 Uncle-R 中文发行分支的[最新发行版](https://github.com/Uncle-R/panel-de-control-zh/releases/latest)下载 `Panel de Control.zip`。
+2. 在 Decky 中进入**开发者模式 → 从 ZIP 安装插件（Developer Mode → Install Plugin from ZIP）**，选择该文件。
 
-Cuando haya una versión nueva, verás un aviso en el menú rápido. Si eliges **Más tarde**, el aviso
-no volverá a aparecer hasta que salga otra versión. Puedes actualizar desde **Ajustes** cuando quieras.
+有新版本时，快速访问菜单中会出现通知。选择**稍后**可将其隐藏，直到下一个版本发布。你仍可随时从**设置**中更新。
 
-## 💬 Errores e ideas
+## 💬 问题反馈与建议
 
-Si algo no va bien o echas algo en falta, lo más rápido es contármelo desde el propio Panel, en
-**Ajustes → Enviar un reporte**. Puedes mandar un problema o una idea, y Panel adjunta solo la
-información técnica de tu equipo que necesito para entenderlo, sin nada personal. También puedes
-abrir un [issue](https://github.com/Hooandee/panel-de-control/issues) aquí en GitHub.
-Al describirlo, puedes elegir el área afectada, incluida **UI / Interfaz**.
+如果遇到问题或希望添加某项功能，最快的反馈方式是在 Panel 内进入**设置 → 发送报告**，向上游作者反馈。你可以提交问题或建议；Panel 只会附带作者理解问题所需的设备技术信息，不含个人信息。也可在 GitHub 提交[上游 issue](https://github.com/Hooandee/panel-de-control/issues)。填写报告时，可选择受影响的功能区，包括 **UI / 界面**。
 
-Si tienes un equipo que yo no tengo, tus reportes son lo que más me ayuda a pulirlo.
+如果你拥有原作者没有的设备，你的报告对完善兼容性尤其有帮助。
 
-## 🔒 Privacidad
+## 🔒 隐私
 
-El aprendizaje para ajustar las sugerencias se guarda en tu equipo. Puedes desactivarlo o borrarlo desde Ajustes.
+用于生成建议的学习数据保存在你的设备上。你可以在“设置”中关闭学习或清除数据。
 
-**Ajustes → Analíticas de uso** está activado por defecto. Panel de Control envía a PostHog (UE)
-las funciones utilizadas, resultados, errores, modelo, sistema, versiones, temas y si hay un juego
-abierto. Un identificador por instalación permite seguir sesiones y relacionarlas con un reporte
-que envíes. El reporte incluye una referencia a la última sesión enviada desde que abriste Panel,
-si está disponible. No se envían nombres de juegos, texto de reportes ni grabaciones de pantalla a PostHog.
-Al desactivar la opción se descartan los eventos pendientes y se detiene el envío.
-Si falla el guardado, el envío sigue detenido durante esa sesión. Reintenta guardar antes de reiniciar.
+**设置 → 使用情况分析**默认开启。Panel de Control 会向 PostHog（欧盟）发送功能使用情况、操作结果、错误、设备型号、操作系统、版本、主题，以及是否有游戏正在运行。安装 ID 用于关联各次会话，并让支持人员将会话与主动提交的报告对应起来。如有可用记录，报告会引用自 Panel 启动以来最近一次已发送的会话。游戏名称、报告文本和屏幕录像不会发送给 PostHog。
+关闭分析后，排队中的事件会被丢弃，传输也会停止。如果保存失败，本次会话中仍会保持停止传输。请在重启前重试保存。
 
-Si pones la escena del tiempo en la pantalla JSAUX PIXEL, Panel consulta en Open-Meteo el tiempo
-de la ciudad que eliges mientras esa escena está puesta.
-Si pulsas «Usar mi ubicación» al buscar ciudad, Panel pregunta a ipwho.is una ciudad aproximada
-según tu IP, solo esa vez.
+如果在 JSAUX PIXEL 显示屏上启用天气场景，Panel 会在该场景开启期间向 Open-Meteo 查询你所选城市的天气。
+如果在选择城市时点击“使用我的位置”，Panel 会向 ipwho.is 查询基于 IP 的大致所在城市，仅查询这一次。
 
 > [!WARNING]
-> Panel funciona con permisos de root y cambia ajustes de potencia, temperatura y firmware. Está
-> hecho para fallar de forma segura, pero lo usas bajo tu responsabilidad y sin garantía.
+> Panel 以 root 权限运行，会修改功耗、温控和固件设置。虽然设计时考虑了故障安全，但使用风险由你自行承担，且不提供任何担保。
 
-## ❤️ Agradecimientos
+## ❤️ 致谢
 
-Panel de Control nació después de usar [SimpleDeckyTDP](https://github.com/aarron-lee/SimpleDeckyTDP)
-de Aarron Lee. Fue lo que me animó a montar algo más grande, y desde entonces Panel ha seguido su
-propio camino.
+Hooandee 在使用 Aarron Lee 开发的 [SimpleDeckyTDP](https://github.com/aarron-lee/SimpleDeckyTDP) 后萌生了开发 Panel de Control 的想法。它促使作者打造一个更全面的工具，此后 Panel 走上了自己的发展道路。
 
-Gracias también a la comunidad de handhelds por todo lo que comparte, en especial a
-[Handheld Daemon](https://github.com/hhd-dev/hhd), [PowerControl](https://github.com/mengmeet/PowerControl),
-[Fantastic](https://git.ngram.ca/NG-SD-Plugins/Fantastic), [PowerTools](https://git.ngni.us/NG-SD-Plugins/PowerTools),
-[RyzenAdj](https://github.com/FlyGoat/RyzenAdj), [decky-steamgriddb](https://github.com/SteamGridDB/decky-steamgriddb)
-y a [Decky Loader](https://decky.xyz/), que es donde corre todo esto. Los detalles de licencias
-están en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+也感谢掌机社区分享的一切，尤其是 [Handheld Daemon](https://github.com/hhd-dev/hhd)、[PowerControl](https://github.com/mengmeet/PowerControl)、[Fantastic](https://git.ngram.ca/NG-SD-Plugins/Fantastic)、[PowerTools](https://git.ngni.us/NG-SD-Plugins/PowerTools)、[RyzenAdj](https://github.com/FlyGoat/RyzenAdj)、[decky-steamgriddb](https://github.com/SteamGridDB/decky-steamgriddb)，以及承载这一切的 [Decky Loader](https://decky.xyz/)。许可详情见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-## Licencia
+## 许可
 
-[GPL-3.0](LICENSE) © Hooandee. Si encuentras un fallo de seguridad, avísame en privado siguiendo la
-[política de seguridad](SECURITY.md).
+[GPL-3.0](LICENSE) © Hooandee。如果发现安全问题，请按照[安全政策](SECURITY.md)私下告知原作者。
