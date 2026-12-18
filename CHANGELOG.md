@@ -1,5 +1,63 @@
 # Changelog
 
+## [0.113.0](https://github.com/Hooandee/panel-de-control/compare/panel-de-control-v0.112.0...panel-de-control-v0.113.0) (2026-12-17)
+
+### Español
+
+* Si un juego no se abre desde un tema compatible, el reporte de fallo ayuda a saber si Steam llegó a iniciarlo y si apareció la ventana del juego.
+* Mejoras en analíticas de uso.
+
+### English
+
+* If a game won’t open from a supported theme, the bug report helps us check whether Steam started it and whether the game window appeared.
+* Improved usage analytics.
+
+### Italiano
+
+* Se un gioco non si apre da un tema compatibile, la segnalazione ci aiuta a capire se Steam lo ha avviato e se è comparsa la finestra del gioco.
+* Migliorate le statistiche di utilizzo.
+
+### Deutsch
+
+* Wenn sich ein Spiel über ein unterstütztes Design nicht öffnen lässt, können wir im Fehlerbericht nachsehen, ob Steam es gestartet hat und ob das Spielfenster erschienen ist.
+* Verbesserungen bei der Nutzungsanalyse.
+
+### Português (Brasil)
+
+* Se um jogo não abrir em um tema compatível, o relatório de erro nos ajuda a verificar se o Steam iniciou o jogo e se a janela apareceu.
+* Melhorias nas análises de uso.
+
+### Français
+
+* Si un jeu ne s’ouvre pas depuis un thème compatible, le rapport de bug nous aide à vérifier si Steam a lancé le jeu et si sa fenêtre est apparue.
+* Amélioration des statistiques d’utilisation.
+
+## [0.112.0](https://github.com/Hooandee/panel-de-control/compare/panel-de-control-v0.111.0...panel-de-control-v0.112.0) (2026-12-17)
+
+### Español
+
+* Mejoras en los logs de rendimiento y nuevas analíticas de uso.
+
+### English
+
+* Improved performance logs and added usage analytics.
+
+### Italiano
+
+* Migliorati i log delle prestazioni e aggiunte le statistiche di utilizzo.
+
+### Deutsch
+
+* Verbesserte Leistungsprotokolle und neue Nutzungsanalyse.
+
+### Português (Brasil)
+
+* Melhorias nos logs de desempenho e novas análises de uso.
+
+### Français
+
+* Amélioration des journaux de performance et ajout de statistiques d’utilisation.
+
 ## [0.111.0](https://github.com/Hooandee/panel-de-control/compare/panel-de-control-v0.110.0...panel-de-control-v0.111.0) (2026-12-16)
 
 
