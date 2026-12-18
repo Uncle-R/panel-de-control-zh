@@ -1,6 +1,6 @@
 # Panel de Control
 
-[Español](README.md) · **English**
+[简体中文](README.zh-CN.md) · [Español](README.md) · **English**
 
 <p align="center">
   <a href="https://github.com/Hooandee/panel-de-control/releases/latest"><img src="https://img.shields.io/github/v/release/Hooandee/panel-de-control?label=latest%20release&color=blue" alt="Latest release"></a>
