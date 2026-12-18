@@ -101,8 +101,29 @@ def test_auth_header_not_in_arguments(monkeypatch):
     assert captured["env"]["GIT_CONFIG_VALUE_0"].startswith("AUTHORIZATION: basic ")
 
 
+@pytest.mark.parametrize("workflow_denied", [False, True])
+def test_git_failure_does_not_expose_credentials(monkeypatch, workflow_denied):
+    secret = "test-secret-token"
+    encoded = release.base64.b64encode(("x-access-token:" + secret).encode()).decode()
+    url = "https://x-access-token:" + secret + "@github.com/private/repo.git"
+    stderr = f"fatal: {url}\nAuthorization: basic {encoded}\n"
+    if workflow_denied:
+        stderr += "refusing to allow a GitHub App to create or update workflow `.github/workflows/ci.yml` without `workflows` permission"
+    monkeypatch.setenv("GH_TOKEN", secret)
+    monkeypatch.setattr(subprocess, "run", lambda command, **kwargs:
+                        subprocess.CompletedProcess(command, 1, "", stderr))
+    with pytest.raises(RuntimeError) as error:
+        release.git("push", url, authenticated=True)
+    message = str(error.value)
+    assert secret not in message
+    assert encoded not in message
+    assert url not in message
+    assert "github.com" not in message
+    assert ("工作流写入权限" in message) == workflow_denied
+
+
 @pytest.fixture
-def candidate_repo(tmp_path, monkeypatch):
+def candidate_repo(tmp_path, monkeypatch, request):
     """真实本地 Git 拓扑，远端推送替换为记录，不触碰真实仓库。"""
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
@@ -113,6 +134,13 @@ def candidate_repo(tmp_path, monkeypatch):
     source = tmp_path / release.SOURCES[0]
     source.parent.mkdir(parents=True)
     source.write_text("source old", encoding="utf-8")
+    workflow_case = getattr(request, "param", None)
+    workflows = tmp_path / ".github" / "workflows"
+    if workflow_case in ("changes", "upstream_absent", "unchanged"):
+        workflows.mkdir(parents=True)
+        (workflows / "modified.yml").write_text("trusted original\n", encoding="utf-8")
+    if workflow_case == "changes":
+        (workflows / "deleted.yml").write_text("trusted deleted upstream\n", encoding="utf-8")
     release.git("add", ".")
     release.git("commit", "-m", "official baseline")
     old = release.git("rev-parse", "HEAD").stdout.strip()
@@ -126,6 +154,14 @@ def candidate_repo(tmp_path, monkeypatch):
     release.git("checkout", "--detach", old)
     (tmp_path / "package.json").write_text('{"version":"1.1.0"}', encoding="utf-8")
     source.write_text("source new", encoding="utf-8")
+    if workflow_case in ("changes", "main_absent"):
+        workflows.mkdir(parents=True, exist_ok=True)
+        (workflows / "added.yml").write_text("upstream new workflow\n", encoding="utf-8")
+    if workflow_case == "changes":
+        (workflows / "modified.yml").write_text("upstream modified\n", encoding="utf-8")
+        (workflows / "deleted.yml").unlink()
+    if workflow_case == "upstream_absent":
+        (workflows / "modified.yml").unlink()
     release.git("add", ".")
     release.git("commit", "-m", "official next")
     target = release.git("rev-parse", "HEAD").stdout.strip()
@@ -149,6 +185,44 @@ def candidate_repo(tmp_path, monkeypatch):
     values = {}
     monkeypatch.setattr(release, "output", lambda **kwargs: values.update(kwargs))
     return tmp_path, pushes, values, target, original
+
+
+@pytest.mark.parametrize("candidate_repo", ["changes", "main_absent", "upstream_absent", "unchanged"], indirect=True)
+@pytest.mark.parametrize("reviewed_candidate", [False, True])
+def test_prepare_preserves_main_workflows(candidate_repo, monkeypatch, reviewed_candidate):
+    path, pushes, values, target, original = candidate_repo
+    main = original("rev-parse", "origin/main").stdout.strip()
+    if reviewed_candidate:
+        original("merge", "--no-edit", target)
+    real_git = release.git
+    pushed_shas = []
+    restores = []
+
+    def tracked_git(*args, **kwargs):
+        if reviewed_candidate and args[0] == "ls-remote":
+            return subprocess.CompletedProcess(args, 0, "existing", "")
+        if reviewed_candidate and args == ("checkout", "--detach", "FETCH_HEAD"):
+            return original("checkout", "--detach", "HEAD")
+        if args[0] == "push":
+            pushed_shas.append(original("rev-parse", "HEAD").stdout.strip())
+        if args[0] == "restore":
+            restores.append(args)
+        return real_git(*args, **kwargs)
+
+    monkeypatch.setattr(release, "git", tracked_git)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch" if reviewed_candidate else "schedule")
+    release.prepare("reviewed" if reviewed_candidate else "", reviewed_candidate)
+    assert len(pushes) == 2
+    for sha in pushed_shas:
+        assert original("diff", "--name-only", main, sha, "--", ".github/workflows").stdout == ""
+        assert original("merge-base", "--is-ancestor", target, sha).returncode == 0
+        assert original("merge-base", "--is-ancestor", main, sha).returncode == 0
+        assert original("show", f"{sha}:{release.SOURCES[0]}").stdout == "source new"
+        assert json.loads(original("show", f"{sha}:package.json").stdout)["version"] == "1.1.0"
+    workflow_changed = bool(original("diff", "--name-only", main, target, "--", ".github/workflows").stdout)
+    assert bool(restores) == workflow_changed
+    assert original("rev-list", "--count", f"{target}..{values['sha']}", "--", ".github/workflows").stdout.strip() == ("1" if workflow_changed else "0")
+    assert values["ready"] == "true"
 
 
 def test_changed_source_does_not_block_release(candidate_repo, capsys):

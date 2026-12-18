@@ -40,8 +40,12 @@ def git(*args, check=True, authenticated=False):
                    GIT_CONFIG_VALUE_0="AUTHORIZATION: basic " + token)
     result = subprocess.run(command + list(args), env=env, text=True, capture_output=True)
     if check and result.returncode:
-        # 不转发可能含认证信息的远端 stderr。
-        raise RuntimeError("Git 操作失败：" + " ".join(args[:2]))
+        # 仅分类远端错误，不转发可能含令牌或凭据 URL 的 stderr 和参数。
+        detail = ""
+        if re.search(r"refusing to allow .* to (?:create or update|create, update or delete) workflow",
+                     result.stderr, re.IGNORECASE):
+            detail = "；远端拒绝工作流改动，当前令牌缺少工作流写入权限"
+        raise RuntimeError("Git 操作失败" + detail)
     return result
 
 
@@ -151,7 +155,15 @@ def prepare(candidate_ref, reviewed, revision=0):
             raise RuntimeError("合并失败，请人工创建候选分支；冲突文件：\n" + (conflicts or "（非文件冲突）"))
     require(ancestor(upstream_sha, "HEAD"), "候选不包含官方 tag，请人工合并后重试")
     require(read_json("HEAD", "package.json").get("version") == upstream_version, "候选包版本不匹配")
-    # 首先保留候选，不覆盖任何已有的人工提交；后续推送亦仅允许快进。
+    # 所有候选均保留 main 的可信工作流；以追加提交保留官方合并祖先。
+    workflows = ".github/workflows"
+    workflow_diff = git("diff", "--quiet", main_sha, "HEAD", "--", workflows, check=False)
+    require(workflow_diff.returncode in (0, 1), "无法比较候选工作流")
+    if workflow_diff.returncode:
+        git("restore", "--source", main_sha, "--staged", "--worktree", "--", workflows)
+        if git("diff", "--cached", "--name-only", "--", workflows).stdout.strip():
+            git("commit", "-m", "chore: preserve trusted main workflows")
+    # 首先保留候选；所有推送仅允许快进。
     git("push", "origin", f"HEAD:refs/heads/{branch}", authenticated=True)
     if changed:
         print("::warning::源语言文件有变化，缺译回退原文，不阻断发行：" + changed.replace("\n", ", "))
