@@ -40,12 +40,23 @@ def git(*args, check=True, authenticated=False):
                    GIT_CONFIG_VALUE_0="AUTHORIZATION: basic " + token)
     result = subprocess.run(command + list(args), env=env, text=True, capture_output=True)
     if check and result.returncode:
-        # 仅分类远端错误，不转发可能含令牌或凭据 URL 的 stderr 和参数。
-        detail = ""
-        if re.search(r"refusing to allow .* to (?:create or update|create, update or delete) workflow",
-                     result.stderr, re.IGNORECASE):
-            detail = "；远端拒绝工作流改动，当前令牌缺少工作流写入权限"
-        raise RuntimeError("Git 操作失败" + detail)
+        stderr = result.stderr or ""
+        secret = env.get("GH_TOKEN", "")
+        encoded = base64.b64encode(("x-access-token:" + secret).encode()).decode() if secret else ""
+        for value in (secret, encoded):
+            if value:
+                stderr = stderr.replace(value, "[已隐藏]")
+        stderr = re.sub(r"(?i)(authorization|proxy-authorization|extraheader)\s*[:=]\s*[^\s]+",
+                        r"\1: [已隐藏]", stderr)
+        stderr = re.sub(r"https://[^/@\s]+@", "https://[已隐藏]@", stderr)
+        stderr = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", " ", stderr)
+        detail = "；远端拒绝工作流改动，当前令牌缺少工作流写入权限" if re.search(
+            r"refusing to allow .* to (?:create or update|create, update or delete) workflow",
+            stderr, re.IGNORECASE) else ""
+        diagnostic = " ".join(stderr.split())[:1200]
+        if diagnostic:
+            detail += "；GitHub 返回：" + diagnostic
+        raise RuntimeError(f"Git 操作失败（退出码 {result.returncode}）" + detail)
     return result
 
 

@@ -120,6 +120,11 @@ def test_git_failure_does_not_expose_credentials(monkeypatch, workflow_denied):
     assert url not in message
     assert "github.com" not in message
     assert ("工作流写入权限" in message) == workflow_denied
+    assert "退出码 1" in message
+    assert "fatal:" in message
+    assert "[已隐藏]" in message
+    assert "\n" not in message
+    assert "::error::" not in message
 
 
 @pytest.fixture
