@@ -309,6 +309,86 @@ def test_existing_candidate_is_not_remerged(candidate_repo, monkeypatch):
     assert not pushes
 
 
+@pytest.fixture
+def readme_repo(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    release.git("init")
+    release.git("config", "user.name", "Test")
+    release.git("config", "user.email", "test@example.invalid")
+    release.git("config", "core.autocrlf", "false")
+    documents = {
+        "README.md": "# 中文首页\n\n[Español](README.es.md) · [English](README.en.md)\n\n原有中文说明。\n",
+        "README.en.md": "# Original\n\n[Español](README.md) · **English**\n\nOriginal\n",
+        "README.es.md": "Old Spanish copy\n",
+        "README.zh-CN.md": "Old Chinese entry\n",
+        "code.txt": "original\n",
+    }
+    for name, text in documents.items():
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    release.git("add", ".")
+    release.git("commit", "-m", "base")
+    base = release.git("rev-parse", "HEAD").stdout.strip()
+    return tmp_path, base
+
+
+@pytest.mark.parametrize("conflicting", [False, True])
+def test_merge_readmes_preserves_chinese_and_upstream_parents(readme_repo, conflicting):
+    path, base = readme_repo
+    chinese = "# 中文首页\n\n保留中文正文与格式。\n" if conflicting else (path / "README.md").read_text(encoding="utf-8")
+    (path / "README.md").write_text(chinese, encoding="utf-8")
+    if conflicting:
+        for name in ("README.en.md", "README.es.md", "README.zh-CN.md"):
+            (path / name).write_text("Personal edits\n", encoding="utf-8")
+    (path / "personal.txt").write_text("personal\n", encoding="utf-8")
+    release.git("add", ".")
+    release.git("commit", "-m", "personal main")
+    main = release.git("rev-parse", "HEAD").stdout.strip()
+    original_chinese = (path / "README.md").read_bytes()
+    release.git("checkout", "--detach", base)
+    for name, language in (("README.md", "Español"), ("README.en.md", "English")):
+        (path / name).write_text(
+            f"# {language}\n\n[简体中文](README.zh-CN.md) · [Español](README.md) · **English**\n\nNew {language} feature\n",
+            encoding="utf-8")
+    for name in ("README.es.md", "README.zh-CN.md"):
+        (path / name).write_text("Upstream edits\n", encoding="utf-8")
+    release.git("add", ".")
+    release.git("commit", "-m", "upstream README only")
+    upstream = release.git("rev-parse", "HEAD").stdout.strip()
+    release.git("checkout", "--detach", main)
+    release.merge_upstream(upstream, main)
+    assert (path / "README.md").read_bytes() == original_chinese
+    for name, language in (("README.es.md", "Español"), ("README.en.md", "English")):
+        text = (path / name).read_text(encoding="utf-8")
+        assert f"New {language} feature" in text
+        assert "[简体中文](README.md) · [Español](README.es.md) · [English](README.en.md)" in text
+        assert "README.zh-CN.md" not in text
+    assert not (path / "README.zh-CN.md").exists()
+    assert release.git("show", "-s", "--format=%P", "HEAD").stdout.split() == [main, upstream]
+    assert release.ancestor(upstream, "HEAD")
+    assert release.git("status", "--porcelain").stdout == ""
+
+
+@pytest.mark.parametrize("conflict_path", ["code.txt", "README.fr.md"])
+def test_merge_rejects_non_allowlisted_conflicts_without_commit(readme_repo, conflict_path):
+    path, base = readme_repo
+    for name in ("README.md", conflict_path):
+        (path / name).write_text("Personal change\n", encoding="utf-8")
+    release.git("add", ".")
+    release.git("commit", "-m", "personal main")
+    main = release.git("rev-parse", "HEAD").stdout.strip()
+    release.git("checkout", "--detach", base)
+    for name in ("README.md", conflict_path):
+        (path / name).write_text("Upstream change\n", encoding="utf-8")
+    release.git("add", ".")
+    release.git("commit", "-m", "conflicting upstream")
+    upstream = release.git("rev-parse", "HEAD").stdout.strip()
+    release.git("checkout", "--detach", main)
+    with pytest.raises(RuntimeError, match=conflict_path):
+        release.merge_upstream(upstream, main)
+    assert release.git("rev-parse", "HEAD").stdout.strip() == main
+    assert conflict_path in release.git("diff", "--name-only", "--diff-filter=U").stdout.splitlines()
+
+
 @pytest.mark.parametrize("version", ["1.2.3", "1.2.3-zh.1"])
 def test_publish_accepts_github_dotted_asset_name(tmp_path, monkeypatch, version):
     make_artifacts(tmp_path)

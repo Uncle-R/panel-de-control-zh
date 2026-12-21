@@ -38,7 +38,7 @@ def git(*args, check=True, authenticated=False):
         token = base64.b64encode(("x-access-token:" + env["GH_TOKEN"]).encode()).decode()
         env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
                    GIT_CONFIG_VALUE_0="AUTHORIZATION: basic " + token)
-    result = subprocess.run(command + list(args), env=env, text=True, capture_output=True)
+    result = subprocess.run(command + list(args), env=env, text=True, encoding="utf-8", capture_output=True)
     if check and result.returncode:
         stderr = result.stderr or ""
         secret = env.get("GH_TOKEN", "")
@@ -116,6 +116,42 @@ def output(**values):
             stream.write(f"{key}={value}\n")
 
 
+def readme_navigation(text):
+    navigation = "[简体中文](README.md) · [Español](README.es.md) · [English](README.en.md)"
+    text = text.replace("README.zh-CN.md", "README.md")
+    lines = text.splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        if "Español" in line and "English" in line:
+            lines[index] = navigation + "\n"
+            return "".join(lines)
+    heading = re.search(r"(?m)^# [^\n]*\n", text)
+    if heading:
+        return text[:heading.end()] + "\n" + navigation + "\n" + text[heading.end():]
+    return navigation + "\n\n" + text
+
+
+def merge_upstream(upstream_sha, main_sha):
+    readmes = ("README.md", "README.en.md", "README.es.md", "README.zh-CN.md")
+    merged = git("merge", "--no-commit", "--no-ff", upstream_sha, check=False)
+    conflicts = git("diff", "--name-only", "--diff-filter=U").stdout.splitlines()
+    if merged.returncode and (not conflicts or set(conflicts) - set(readmes)):
+        raise RuntimeError("合并失败，请人工创建候选分支；冲突文件：\n" +
+                           ("\n".join(conflicts) or "（非文件冲突）"))
+    main_files = git("ls-tree", "--name-only", main_sha, "--", *readmes).stdout.splitlines()
+    upstream_files = git("ls-tree", "--name-only", upstream_sha, "--", *readmes).stdout.splitlines()
+    if "README.md" in main_files:
+        git("restore", "--source", main_sha, "--staged", "--worktree", "--", "README.md")
+    for source, destination in (("README.md", "README.es.md"), ("README.en.md", "README.en.md")):
+        if source in upstream_files:
+            text = git("show", f"{upstream_sha}:{source}").stdout
+            Path(destination).write_text(readme_navigation(text), encoding="utf-8")
+            git("add", "--", destination)
+    git("rm", "-f", "--ignore-unmatch", "--", "README.zh-CN.md")
+    # 即使 README 是唯一变化，也提交双亲合并，保留官方版本祖先。
+    if git("rev-parse", "--verify", "MERGE_HEAD", check=False).returncode == 0:
+        git("commit", "--no-edit")
+
+
 def prepare(candidate_ref, reviewed, revision=0):
     manual = os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
     require(not reviewed or manual, "只有手动运行可以确认复核")
@@ -160,10 +196,7 @@ def prepare(candidate_ref, reviewed, revision=0):
     else:
         require(not candidate_ref, "指定的候选分支不存在")
         git("checkout", "--detach", main_sha)
-        merged = git("merge", "--no-edit", upstream_sha, check=False)
-        if merged.returncode:
-            conflicts = git("diff", "--name-only", "--diff-filter=U").stdout.strip()
-            raise RuntimeError("合并失败，请人工创建候选分支；冲突文件：\n" + (conflicts or "（非文件冲突）"))
+        merge_upstream(upstream_sha, main_sha)
     require(ancestor(upstream_sha, "HEAD"), "候选不包含官方 tag，请人工合并后重试")
     require(read_json("HEAD", "package.json").get("version") == upstream_version, "候选包版本不匹配")
     # 所有候选均保留 main 的可信工作流；以追加提交保留官方合并祖先。

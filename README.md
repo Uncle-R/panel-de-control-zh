@@ -2,7 +2,15 @@
 
 **简体中文** · [Español](README.es.md) · [English](README.en.md)
 
-这是 [Panel de Control](https://github.com/Hooandee/panel-de-control) 的 **Uncle-R 中文发行分支**，由本分支维护中文翻译和适配。插件原作者及原文内容归属 **Hooandee**；下文依据 [README.en.md](README.en.md) 全文翻译，涉及作者开发、测试和反馈的说明均指上游作者。请从本分支的[最新发行版](https://github.com/Uncle-R/panel-de-control-zh/releases/latest)下载安装包。原有[中文说明入口](README.zh-CN.md)保留供兼容访问，默认首页以本文件为准。
+这是 [Panel de Control](https://github.com/Hooandee/panel-de-control) 的 **Uncle-R 中文发行分支**，由本分支维护中文翻译和适配。插件原作者及原文内容归属 **Hooandee**；下文依据 [README.en.md](README.en.md) 全文翻译，涉及作者开发、测试和反馈的说明均指上游作者。请从本分支的[最新发行版](https://github.com/Uncle-R/panel-de-control-zh/releases/latest)下载安装包。默认首页以本文件为准。
+
+### 文档语言与更新规则
+
+- `README.md`：默认中文说明，自动同步时保留 main 中的内容，不被上游覆盖。
+- `README.es.md`：独立的西班牙语说明，随上游 `README.md` 更新。
+- `README.en.md`：独立的英文说明，随上游同名文件更新。
+
+英文和西语文档的语言导航会自动适配本分支；上游新功能的中文说明由人工补充，不阻塞插件自动更新。仅上述语言文档及旧中文入口的合并冲突可自动处理，其他文件冲突仍需人工解决。
 
 <p align="center">
   <a href="https://github.com/Uncle-R/panel-de-control-zh/releases/latest"><img src="https://img.shields.io/github/v/release/Uncle-R/panel-de-control-zh?label=最新发行版&color=blue" alt="中文分支最新发行版"></a>
