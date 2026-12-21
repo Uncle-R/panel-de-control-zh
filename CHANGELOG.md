@@ -2,6 +2,10 @@
 
 ## [0.115.0](https://github.com/Hooandee/panel-de-control/compare/panel-de-control-v0.114.1...panel-de-control-v0.115.0) (2026-12-19)
 
+### 简体中文
+
+* 在支持自定义游戏页面显示内容的主题中，相关设置现已统一归入“游戏详情”分组。
+
 ### Español
 
 * En los temas que te dejan elegir qué aparece en la ficha de cada juego, ahora encontrarás todas esas opciones juntas en Detalles del juego.
