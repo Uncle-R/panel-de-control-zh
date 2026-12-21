@@ -48,7 +48,7 @@ def git(*args, check=True, authenticated=False):
                 stderr = stderr.replace(value, "[已隐藏]")
         stderr = re.sub(r"(?i)(authorization|proxy-authorization|extraheader)\s*[:=]\s*[^\s]+",
                         r"\1: [已隐藏]", stderr)
-        stderr = re.sub(r"https://[^/@\s]+@", "https://[已隐藏]@", stderr)
+        stderr = re.sub(r"https?://[^/@\s]+@[^\s]+", "[已隐藏]", stderr, flags=re.IGNORECASE)
         stderr = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", " ", stderr)
         detail = "；远端拒绝工作流改动，当前令牌缺少工作流写入权限" if re.search(
             r"refusing to allow .* to (?:create or update|create, update or delete) workflow",
