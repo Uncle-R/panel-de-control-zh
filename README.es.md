@@ -1,6 +1,6 @@
 # Panel de Control
 
-[简体中文](README.md) · **Español** · [English](README.en.md)
+[简体中文](README.md) · [Español](README.es.md) · [English](README.en.md)
 
 <p align="center">
   <a href="https://github.com/Hooandee/panel-de-control/releases/latest"><img src="https://img.shields.io/github/v/release/Hooandee/panel-de-control?label=%C3%BAltima%20versi%C3%B3n&color=blue" alt="Última versión"></a>
@@ -144,6 +144,7 @@ tele que sigue sonando mientras juegas. Más abajo te lo cuento.
 el propio Panel. La ficha de Cromo muestra el carrusel de carátulas y los atajos para jugar y ver
 los detalles de cada juego. Los que están en acceso anticipado salen con la etiqueta Early y se instalan
 desde su zip. Los temas compatibles pueden mostrar tu modelo de portátil en pantalla.
+En los ajustes de los temas compatibles, **Detalles del juego** agrupa los datos que puedes mostrar en la ficha.
 Si las carátulas de Cromo cambian sin deslizarse o Duo no anima los menús o la pantalla de carga, abre el escudo de Temas para comprobar si Steam detecta movimiento reducido.
 Panel evita una pantalla negra al volver al menú rápido tras activar Duo con Decky. Con Duo 0.9.0 también conserva Inicio mientras aplica los cambios de aspecto.
 
@@ -262,6 +263,13 @@ que envíes. El reporte incluye una referencia a la última sesión enviada desd
 si está disponible. No se envían nombres de juegos, texto de reportes ni grabaciones de pantalla a PostHog.
 Al desactivar la opción se descartan los eventos pendientes y se detiene el envío.
 Si falla el guardado, el envío sigue detenido durante esa sesión. Reintenta guardar antes de reiniciar.
+
+En Decky, la analítica incluye la duración de las operaciones y, cuando se conocen, los valores anteriores,
+solicitados y observados del TDP, núcleos activos, TDP automático, audio, CPU Boost y SMT.
+Panel de Control agrupa las acciones en archivos JSONL locales. Envía cada lote a los 15 minutos
+o antes si cambia el contexto, se alcanza el límite de 128 KB o se detecta un fallo urgente.
+Los lotes pendientes sobreviven a reinicios. Se eliminan tras la confirmación del envío y
+se descartan al procesar la cola si superan siete días o si hace falta espacio para respetar los 5 MB.
 
 Si pones la escena del tiempo en la pantalla JSAUX PIXEL, Panel consulta en Open-Meteo el tiempo
 de la ciudad que eliges mientras esa escena está puesta.

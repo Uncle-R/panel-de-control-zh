@@ -1,6 +1,6 @@
 # Panel de Control
 
-[简体中文](README.md) · [Español](README.es.md) · **English**
+[简体中文](README.md) · [Español](README.es.md) · [English](README.en.md)
 
 <p align="center">
   <a href="https://github.com/Hooandee/panel-de-control/releases/latest"><img src="https://img.shields.io/github/v/release/Hooandee/panel-de-control?label=latest%20release&color=blue" alt="Latest release"></a>
@@ -146,6 +146,7 @@ that keeps going while you play. More on it below.
 ✨ **Themes.** Change how Steam looks from top to bottom with themes you install and update right
 from Panel. The Cromo card shows the cover carousel and explains how to play a game or open its
 details. Themes in early access show an Early label and install from their zip. Compatible themes can show your handheld model on screen.
+In supported themes, **Game details** groups the settings for what appears on each game's page.
 If Cromo's covers change without sliding or Duo's menus or loading screen appear static, open the shield in Themes to check whether Steam detects reduced motion.
 Panel prevents a black screen when returning to Quick Access after enabling Duo with Decky. With Duo 0.9.0 it also keeps Home mounted while applying appearance changes.
 
@@ -262,6 +263,13 @@ the report references the last session sent since Panel started. Game names,
 report text and screen recordings are not sent to PostHog. Turning analytics off discards queued
 events and stops transmission. If saving fails, transmission stays off for that session.
 Retry saving before you restart.
+
+On Decky, analytics include operation duration and, when available, previous, requested and
+observed values for TDP, active cores, automatic TDP, audio, CPU Boost and SMT.
+Panel de Control groups actions in local JSONL files. It sends each batch after 15 minutes
+or sooner when context changes, the batch reaches 128 KB or an urgent failure occurs.
+Pending batches survive restarts. Confirmed batches are removed. During queue processing,
+batches older than seven days are discarded and the queue is trimmed to 5 MB.
 
 If you put the weather scene on the JSAUX PIXEL display, Panel asks Open-Meteo for the weather in
 the city you pick while that scene is on.
