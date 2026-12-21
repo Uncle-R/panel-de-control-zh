@@ -43,6 +43,7 @@ export function useLaunchEditor(game: GameEntry, catalog: Pill[] = CATALOG): Lau
   const [usage, setUsage] = useState<Usage>({});
   const [status, setStatus] = useState<SaveStatus>(null);
   const bumped = useRef<Set<string>>(new Set());
+  const edits = useRef(new Map<string, string | boolean | null>());
   const savedFlash = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Flushed on unmount so closing before the debounce fires doesn't drop the change.
   const pending = useRef<string | null>(null);
@@ -53,6 +54,7 @@ export function useLaunchEditor(game: GameEntry, catalog: Pill[] = CATALOG): Lau
     setError(false);
     setStatus(null);
     bumped.current = new Set();
+    edits.current.clear();
     readAppDetails(game.liveAppid).then((d) => {
       if (cancelled) return;
       // null = couldn't read → error, never a fake empty baseline (a write from ""
@@ -74,7 +76,12 @@ export function useLaunchEditor(game: GameEntry, catalog: Pill[] = CATALOG): Lau
 
   // Custom pills load async → re-derive from the in-memory baseline (no re-read).
   useEffect(() => {
-    if (baseline) setSelections(detectSelections(baseline, catalog));
+    if (baseline) {
+      let next = detectSelections(baseline, catalog);
+      // 异步目录更新不能覆盖读取完成后的用户操作。
+      for (const [id, value] of edits.current) next = updateSelection(next, id, value, catalog);
+      setSelections(next);
+    }
   }, [baseline, catalog]);
 
   useEffect(() => {
@@ -94,6 +101,8 @@ export function useLaunchEditor(game: GameEntry, catalog: Pill[] = CATALOG): Lau
   const dirty = baseline ? preview !== serialize(baseline) : false;
 
   const set = useCallback((id: string, value: string | boolean | null) => {
+    edits.current.delete(id);
+    edits.current.set(id, value);
     setSelections((s) => updateSelection(s, id, value, catalog));
   }, [catalog]);
 

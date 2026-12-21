@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameEntry } from "../launch/steamApi";
@@ -64,10 +64,20 @@ it("removes the extra MangoHud layer only from the opened emulator shortcut on r
   render(mocks.modal);
   const remove = await screen.findByText("params.removeMangoHud");
   expect(mocks.write).not.toHaveBeenCalled();
-  fireEvent.click(remove);
-  await waitFor(() => expect(mocks.write).toHaveBeenCalledWith(
-    game.liveAppid, "env -i FOO=bar gamemoderun %command% --fullscreen", true,
-  ));
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    expect(remove.isConnected, "remove action remains mounted before click").toBe(true);
+    fireEvent.click(remove);
+    expect(screen.queryByText("params.removeMangoHud"), "MangoHud selection clears immediately after click").toBeNull();
+    expect(screen.getByText("params.saving")).toBeTruthy();
+    await act(async () => { await vi.advanceTimersByTimeAsync(500); });
+    expect(screen.queryByText("params.removeMangoHud"), "MangoHud selection stays cleared after async updates").toBeNull();
+    expect(mocks.write).toHaveBeenCalledWith(
+      game.liveAppid, "env -i FOO=bar gamemoderun %command% --fullscreen", true,
+    );
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("leaves standalone MangoHud alone", async () => {

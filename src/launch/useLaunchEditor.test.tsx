@@ -24,6 +24,8 @@ vi.mock("../i18n", () => ({ translate: (k: string) => k }));
 
 import { useLaunchEditor } from "./useLaunchEditor";
 import { GameEntry } from "./steamApi";
+import { CATALOG } from "./catalog";
+import { customVarToPill } from "./customVars";
 
 const GAME: GameEntry = {
   liveAppid: 4242,
@@ -93,6 +95,27 @@ describe("useLaunchEditor autosave / flush", () => {
     });
 
     expect(currentLaunch).toBe("mangohud %command%");
+  });
+
+  it("preserves a pending removal when the custom catalog arrives", async () => {
+    currentLaunch = "DXVK_HUD=0 mangohud %command%";
+    const custom = customVarToPill({ id: "hud", name: "HUD", kind: "env", envName: "DXVK_HUD", envValue: "0" });
+    const { result, rerender, unmount } = renderHook(
+      ({ catalog }) => useLaunchEditor(GAME, catalog),
+      { initialProps: { catalog: CATALOG } },
+    );
+    await settleBaseline();
+    act(() => result.current.set("mangohud", false));
+    expect(result.current.preview).toBe("DXVK_HUD=0 %command%");
+
+    rerender({ catalog: [...CATALOG, custom] });
+    expect(result.current.selections.mangohud).toBeUndefined();
+    expect(result.current.selections[custom.id]).toBe(true);
+    expect(result.current.preview).toBe("DXVK_HUD=0 %command%");
+    expect(writes).toHaveLength(0);
+    act(() => vi.advanceTimersByTime(500));
+    expect(writes).toEqual([{ appid: GAME.liveAppid, value: "DXVK_HUD=0 %command%" }]);
+    unmount();
   });
 
   it("disabling the last option clears the launch string on save", async () => {
