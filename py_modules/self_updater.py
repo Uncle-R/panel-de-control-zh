@@ -57,6 +57,14 @@ def _plugin_name() -> str:
 _SEMVER = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:-zh\.([1-9]\d*))?")
 
 
+def _current_release_version() -> str:
+    package = _read_json(_plugin_dir() / "package.json")
+    release = package.get("zhReleaseVersion") if isinstance(package, dict) else None
+    if isinstance(release, str) and _SEMVER.fullmatch(release):
+        return release
+    return read_version()
+
+
 def _extract_semver(tag: str) -> str:
     """Extract the upstream version and optional Chinese -zh.N revision."""
     m = _SEMVER.search(tag or "")
@@ -146,7 +154,7 @@ def check(force: bool = False) -> dict:
     with _operation_lock:
         if _cache is not None and not force:
             return {**_cache, "cached": True} if _cache.get("error") else _cache
-        current = read_version()
+        current = _current_release_version()
         empty = {
             "current": current,
             "latest": current,

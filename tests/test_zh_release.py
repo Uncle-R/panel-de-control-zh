@@ -3,6 +3,8 @@ import importlib.util
 import json
 from pathlib import Path
 import subprocess
+import shlex
+import sys
 
 import pytest
 
@@ -38,6 +40,21 @@ def test_baseline_version_and_sha():
     for key, value in [("tag", "v1.2.3"), ("version", "1.2.4"), ("sha", "short")]:
         with pytest.raises(RuntimeError):
             release.validate_baseline({**baseline, key: value}, {"version": "1.2.3"})
+
+
+def test_packaging_keeps_upstream_version_and_adds_chinese_release(tmp_path, monkeypatch):
+    workflow = Path(__file__).resolve().parents[1] / ".github/workflows/zh-release.yml"
+    command = next(
+        line.strip() for line in workflow.read_text(encoding="utf-8").splitlines()
+        if line.strip().startswith("python -c ")
+    )
+    package = tmp_path / "package.json"
+    package.write_text(json.dumps({"name": "panel-de-control", "version": "0.115.0"}), encoding="utf-8")
+    monkeypatch.setenv("RELEASE_VERSION", "0.115.0-zh.1")
+    subprocess.run([sys.executable, "-c", shlex.split(command)[2], str(package)], check=True)
+    assert json.loads(package.read_text(encoding="utf-8")) == {
+        "name": "panel-de-control", "version": "0.115.0", "zhReleaseVersion": "0.115.0-zh.1",
+    }
 
 
 def make_artifacts(path):

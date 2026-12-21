@@ -137,7 +137,7 @@ jobs:
           staging=$(mktemp -d)
           mkdir -p "$RUNNER_TEMP/zh-artifacts"
           node scripts/copy-plugin-payload.mjs . "$staging/Panel de Control"
-          python -c 'import json,os,sys; from pathlib import Path; p=Path(sys.argv[1]); data=json.loads(p.read_text()); data["version"]=os.environ["RELEASE_VERSION"]; p.write_text(json.dumps(data, indent=2)+"\n")' "$staging/Panel de Control/package.json"
+          python -c 'import json,os,sys; from pathlib import Path; p=Path(sys.argv[1]); data=json.loads(p.read_text()); data["zhReleaseVersion"]=os.environ["RELEASE_VERSION"]; p.write_text(json.dumps(data, indent=2)+"\n")' "$staging/Panel de Control/package.json"
           (cd "$staging" && zip -r "$RUNNER_TEMP/zh-artifacts/Panel de Control.zip" 'Panel de Control')
           python scripts/changelog_notes.py --release-body --allow-incomplete > "$RUNNER_TEMP/zh-artifacts/notes.md"
           printf '\n\n中文版本：%s\n构建提交：%s\n官方提交：%s\n' "$RELEASE_VERSION" "$SOURCE_SHA" "$UPSTREAM_SHA" >> "$RUNNER_TEMP/zh-artifacts/notes.md"

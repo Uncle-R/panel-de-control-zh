@@ -60,7 +60,7 @@ def _cached_package_version(package):
 
 
 @pytest.fixture
-def updater(monkeypatch):
+def updater(monkeypatch, tmp_path):
     """updater.py imports `decky` at top level (for logging) and reads
     package.json/plugin.json relative to the plugin dir; inject a fake `decky`
     module before importing, then reload so the session cache starts clean."""
@@ -72,6 +72,7 @@ def updater(monkeypatch):
     monkeypatch.syspath_prepend(str(ROOT / "py_modules"))
     mod = importlib.reload(importlib.import_module("self_updater"))
     mod._cache = None  # ensure no leaked session cache between tests
+    monkeypatch.setattr(mod, "_plugin_dir", lambda: tmp_path)
     return mod
 
 
@@ -80,6 +81,76 @@ def test_repo_slug_does_not_depend_on_package_name(updater, monkeypatch, package
     monkeypatch.setattr(updater, "_read_json", lambda path: {"name": package_name})
 
     assert updater._repo_slug() == "panel-de-control-zh"
+
+
+@pytest.mark.parametrize("latest, has_update", [("0.115.0-zh.1", False), ("0.115.0-zh.2", True)])
+def test_check_uses_chinese_release_without_changing_upstream_version(
+    updater, monkeypatch, tmp_path, latest, has_update
+):
+    version = importlib.import_module("version")
+    package = tmp_path / "package.json"
+    package.write_text(json.dumps({
+        "version": "0.115.0", "zhReleaseVersion": "0.115.0-zh.1",
+    }), encoding="utf-8")
+    monkeypatch.setattr(version, "_PACKAGE_JSON", package)
+    version.read_version.cache_clear()
+    monkeypatch.setattr(updater, "_plugin_name", lambda: "Panel de Control")
+    release = _release(latest, asset_url="https://gh/update.zip")
+    monkeypatch.setattr(updater, "_http_get", lambda url, accept:
+                        json.dumps(release if url.endswith("/latest") else [release]).encode())
+    try:
+        assert version.read_version() == "0.115.0"
+        result = updater.check(force=True)
+        assert result["current"] == "0.115.0-zh.1"
+        assert result["latest"] == latest
+        assert result["has_update"] is has_update
+        assert result["error"] == ""
+        assert version.read_version() == "0.115.0"
+    finally:
+        version.read_version.cache_clear()
+
+
+def test_legacy_package_uses_original_version_reader(updater, monkeypatch, tmp_path):
+    version = importlib.import_module("version")
+    package = tmp_path / "package.json"
+    package.write_text(json.dumps({"version": "0.115.0-zh.1"}), encoding="utf-8")
+    monkeypatch.setattr(version, "_PACKAGE_JSON", package)
+    version.read_version.cache_clear()
+    try:
+        assert version.read_version() == "0.115.0-zh.1"
+        assert updater._current_release_version() == "0.115.0-zh.1"
+    finally:
+        version.read_version.cache_clear()
+
+
+@pytest.mark.parametrize("metadata", [
+    {}, {"version": "0.115.0-zh.1"},
+    {"zhReleaseVersion": None}, {"zhReleaseVersion": 115},
+    {"zhReleaseVersion": []}, {"zhReleaseVersion": ""},
+    {"zhReleaseVersion": "invalid"}, {"zhReleaseVersion": "v0.115.0-zh.1"},
+    {"zhReleaseVersion": "0.115.0-zh.0"},
+    {"zhReleaseVersion": "0.115.0-zh.1-extra"},
+    {"zhReleaseVersion": "0.115.0-zh.1\n"}, [], None,
+])
+def test_current_release_falls_back_for_missing_or_invalid_field(
+    updater, monkeypatch, tmp_path, metadata
+):
+    (tmp_path / "package.json").write_text(json.dumps(metadata), encoding="utf-8")
+    monkeypatch.setattr(updater, "read_version", lambda: "0.115.0-zh.1")
+    assert updater._current_release_version() == "0.115.0-zh.1"
+
+
+@pytest.mark.parametrize("state", ["missing", "malformed", "unreadable"])
+def test_current_release_falls_back_for_unavailable_package(
+    updater, monkeypatch, tmp_path, state
+):
+    package = tmp_path / "package.json"
+    if state == "malformed":
+        package.write_text("{", encoding="utf-8")
+    elif state == "unreadable":
+        package.mkdir()
+    monkeypatch.setattr(updater, "read_version", lambda: "unknown")
+    assert updater._current_release_version() == "unknown"
 
 
 def test_is_newer_basic(updater):
