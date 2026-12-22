@@ -2,6 +2,14 @@
 
 ## [0.116.0](https://github.com/Hooandee/panel-de-control/compare/panel-de-control-v0.115.0...panel-de-control-v0.116.0) (2026-12-21)
 
+### 简体中文
+
+* 现在支持使用 Lossless Scaling 4 生成帧。它通过 Mako 5.9 配合你拥有的 Lossless Scaling 运行，并与 Mako 5.9、Mako 4.6 Lossless 和 Lossless Scaling 3.1 一同显示在选项列表中。
+* Steam 同一时间只能安装一个版本的 Lossless Scaling。选择选项后，Panel de Control 会切换到所需版本，等待下载完成，并将使用另一版本的游戏迁移过来，同时保留帧生成倍率和设置。在你选择其他选项之前，已配置游戏的设置保持不变。
+* 如果你在 Steam 中更改 Lossless Scaling 版本，游戏页面会提示这一变化，点击“重新启用”即可恢复。
+* HUD 现在可以显示帧生成器、帧生成倍率以及游戏的基础帧率。
+* 修复设备检查你拥有的 Lossless Scaling 耗时较长时，启用操作可能卡住的问题。
+
 ### Español
 
 * Ya puedes generar fotogramas con Lossless Scaling 4. Funciona con Mako 5.9 y tu copia de Lossless Scaling, y aparece en la lista junto a Mako 5.9, Mako 4.6 Lossless y Lossless Scaling 3.1.
