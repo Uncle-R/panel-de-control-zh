@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameEntry } from "../launch/steamApi";
@@ -61,7 +61,9 @@ it("removes the extra MangoHud layer only from the opened emulator shortcut on r
   mocks.launch = "env -i FOO=bar MANGOHUD=1 gamemoderun mangohud --dlsym %command% --fullscreen";
   mocks.steamHud = true;
   openLaunchEditorModal(game, () => {});
-  render(mocks.modal);
+  // 等待异步目录及其派生状态初始化完成，再验证按钮的保存行为。
+  await act(async () => { render(mocks.modal); });
+  expect(screen.getByRole("switch", { name: "Hide Shader Compilation" })).toBeTruthy();
   const remove = await screen.findByText("params.removeMangoHud");
   expect(mocks.write).not.toHaveBeenCalled();
   fireEvent.click(remove);
