@@ -110,7 +110,7 @@ Si el registro omite la variante, consulta la marca de agua de OptiScaler para i
 (INT8), FSR4-i8-2 (INT8 RDNA2), FSR4L-i8 (INT8 Lite) o FSR3.
 En juegos DirectX 12 compatibles con DLSS Frame Generation, puedes elegir HelixSR-FG ×2 junto a Apex ANR. Activa DLSS Frame Generation dentro del juego.
 
-En Linux x86-64 puedes elegir Mako 5.9, **Lossless Scaling 4** (el modelo LSFG 4 con Mako 5.9 y tu copia de Lossless Scaling), Mako 4.6 Lossless o Lossless Scaling 3.1. Steam solo instala una versión de Lossless Scaling a la vez: Panel pone la que necesita cada opción, espera la descarga y pasa contigo los juegos que dependían de la otra versión. Mako 5.9 usa su propio modelo y no depende de Lossless Scaling. El HUD puede mostrar el generador, su multiplicador y los FPS base del juego.
+En Linux x86-64 puedes elegir Mako 5.9, **Lossless Scaling 4** (el modelo LSFG 4 con lsfg-vk y tu copia de Lossless Scaling), Mako 4.6 Lossless o Lossless Scaling 3.1. Las tres opciones de Lossless Scaling usan su versión `lsfg-vk` de Steam: Panel la pone si hace falta, espera la descarga y pasa a lsfg-vk los juegos que tenían Lossless Scaling 4 con Mako. Mako 5.9 usa su propio modelo y no depende de Lossless Scaling. El HUD puede mostrar el generador, su multiplicador y los FPS base del juego.
 [Notas de OptiScaler 0.9.5](https://github.com/optiscaler/OptiScaler/releases/tag/v0.9.5)
 En Linux, los perfiles compatibles con un plan Vulkan ofrecen Vulkan nativo en Avanzado. Es un
 ajuste experimental que usa el controlador Vulkan disponible. Al apagarlo recuperas el puente D3D12.
@@ -127,6 +127,8 @@ En Steam con Proton x86-64, Panel prepara Monster Hunter: World y Digimon Story 
 **Resident Evil 4 Remake en Windows**. Con el juego cerrado, selecciona el ZIP de [UpscalerBasePlugin 1.1.2](https://www.nexusmods.com/site/mods/502?tab=files&file_id=2293) en la ficha antes de activar el escalador. Desactiva FSR 2 en el juego. Para cambiar la calidad, cierra el juego, elige el ajuste en Panel y vuelve a abrirlo.
 
 **GTA IV: The Complete Edition en Proton**. En la versión 14009960, activa DLSS-IV en Escaladores. Panel de Control instala DLSS-IV 1.3.0 y FusionFix 5.1.2 con FSR y Vulkan. No instales otra copia encima. Mantén desactivado el antialiasing de FusionFix. Mako es opcional.
+
+**MHGU Recomp en Proton**. Añade `mhgurecomp.exe` de la versión de Windows como juego no de Steam, ejecútalo con Proton y activa FSR 4.1.2 en su ficha. Panel de Control descarga el [módulo de FSR 4](https://github.com/Huss3A/mhgurecomp-fsr4-module) y le indica la GPU a FSR 4. La versión de Linux no admite FSR 4. En la misma ficha puedes instalar el Pack HD de PixelCover (texturas e interfaz HD): se abre su página, lo descargas y Panel lo pone en la carpeta `mods` del recomp sin ejecutar su instalador.
 
 **Sparking! ZERO en Proton y Windows**. En la versión 26908194, desactiva otros inyectores y descarga el [ZIP principal de DBSZ Upscaler 1.4.0](https://www.nexusmods.com/dragonballsparkingzero/mods/1551?tab=files&file_id=3903) desde su ficha. El mod empieza con FSR 4 INT8. Para activar también la generación de frames, usa **F5 → Enable Frame Generation**.
 
@@ -177,6 +179,8 @@ Todo se maneja con el mando, y las actualizaciones llegan solas al menú rápido
 Pon de fondo en Inicio tus fotos, tus vídeos o el arte de tus juegos, y al pasar por un juego deja
 que suene su banda sonora o se vea su tráiler, y elige cuál de los dos manda. Si no se leen bien las
 portadas, difumina u oscurece el fondo, o añade una viñeta, con la intensidad que quieras.
+
+Si falla el tráiler, Ambiente recupera la música disponible y vuelve a intentar reproducir el vídeo sin que tengas que cambiar de juego.
 
 Si has elegido conservar el fondo de un tema, Ambiente te permite recuperarlo para Panel con
 **Mostrar el mío igualmente**, sin perder tus imágenes ni la configuración.

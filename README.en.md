@@ -112,7 +112,7 @@ If the log omits the variant, use OptiScaler’s watermark to identify FSR4-i8 (
 (RDNA2 INT8), FSR4L-i8 (INT8 Lite), or FSR3.
 In compatible DirectX 12 games with DLSS Frame Generation, you can choose HelixSR-FG ×2 alongside Apex ANR. Enable DLSS Frame Generation in the game.
 
-On x86-64 Linux you can choose Mako 5.9, **Lossless Scaling 4** (the LSFG 4 model through Mako 5.9 with your copy of Lossless Scaling), Mako 4.6 Lossless or Lossless Scaling 3.1. Steam installs one Lossless Scaling version at a time: Panel sets the one each option needs, waits for the download and moves along the games that depended on the other version. Mako 5.9 uses its own model and doesn't depend on Lossless Scaling. The HUD can show the generator, its multiplier and the game's base FPS.
+On x86-64 Linux you can choose Mako 5.9, **Lossless Scaling 4** (the LSFG 4 model through lsfg-vk with your copy of Lossless Scaling), Mako 4.6 Lossless or Lossless Scaling 3.1. All three Lossless Scaling options use its `lsfg-vk` version on Steam: Panel sets it when needed, waits for the download and moves to lsfg-vk the games that had Lossless Scaling 4 through Mako. Mako 5.9 uses its own model and doesn't depend on Lossless Scaling. The HUD can show the generator, its multiplier and the game's base FPS.
 [OptiScaler 0.9.5 release notes](https://github.com/optiscaler/OptiScaler/releases/tag/v0.9.5)
 On Linux, supported profiles with a Vulkan game plan offer Native Vulkan in Advanced. This
 experimental option uses the available Vulkan driver. Turn it off to restore the D3D12 bridge.
@@ -130,6 +130,8 @@ On Steam with x86-64 Proton, Panel sets up FSR 4.1.2 for supported builds of Mon
 **Resident Evil 4 Remake on Windows**. Close the game and select the [UpscalerBasePlugin 1.1.2 ZIP](https://www.nexusmods.com/site/mods/502?tab=files&file_id=2293) on the game page before enabling upscaling. Disable FSR 2 in the game. To change quality, close the game, choose a preset in Panel, then launch it again.
 
 **GTA IV: The Complete Edition on Proton**. On build 14009960, turn on DLSS-IV in Upscalers. Panel de Control installs DLSS-IV 1.3.0 and FusionFix 5.1.2 with FSR and Vulkan. Start with a clean game folder. Keep FusionFix anti-aliasing off. Mako is optional.
+
+**MHGU Recomp on Proton**. Add the Windows build's `mhgurecomp.exe` as a non-Steam game, run it with Proton and turn on FSR 4.1.2 on its page. Panel de Control downloads the [FSR 4 module](https://github.com/Huss3A/mhgurecomp-fsr4-module) and tells FSR 4 which GPU you have. The Linux build can't use FSR 4. The same page can install PixelCover's HD Pack (HD textures and UI): its page opens, you download it and Panel puts it in the recomp's `mods` folder without running its installer.
 
 **Sparking! ZERO on Proton and Windows**. On build 26908194, disable other injectors and download the [main DBSZ Upscaler 1.4.0 ZIP](https://www.nexusmods.com/dragonballsparkingzero/mods/1551?tab=files&file_id=3903) from the game card. The mod starts with FSR 4 INT8. For optional frame generation, use **F5 → Enable Frame Generation**.
 
@@ -179,6 +181,8 @@ works with the controller, and updates show up on their own in the quick access 
 Put your photos, your videos or your games' art behind Home, and let a game's soundtrack play or
 its trailer show when you land on it, and pick which of the two leads. If the covers are hard to read,
 blur or darken the background, or add a vignette, as much as you like.
+
+If a trailer fails, Ambient resumes available music and retries the video without making you select another game.
 
 If you chose to keep a theme’s background, **Show mine anyway** lets Ambient take it back for
 Panel while keeping your images and settings.
