@@ -101,9 +101,6 @@ export const zhCN_UPSCALER_ADDITIONS: Record<string, string> = {
   "up.mako.fgMode.balanced": "平衡",
   "up.mako.fgMode.performance": "性能",
   "up.mako.fgMode.extra-performance": "极致性能",
-  "up.mako.notice.title": "Mako 4 使用 Lossless Scaling",
-  "up.mako.notice.body": "Mako 4 的帧生成会使用你本地 Lossless Scaling 副本中的 Lossless.dll。Mako 5 自带模型，无需依赖它。",
-  "up.mako.notice.dismiss": "已知晓，不再显示",
 
   // Status and fallback
   "up.status.loadedNeedsMod": "OptiScaler 已载入，但缺少该游戏要求的模组，没有可放大的内容。Wiki 页面会标明是哪一个。",

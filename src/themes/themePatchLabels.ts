@@ -1,4 +1,5 @@
 import { SUPPORTED_LANGUAGES, type Lang } from "../i18n/languages";
+import { chineseThemePatchLabel } from "./themePatchLabelsZhCN";
 
 type LocalizedLabel = Partial<Record<Lang, string>>;
 
@@ -57,10 +58,12 @@ export function patchLabelGroup(labels: ThemePatchLabels, patch: string): ThemeP
   return entryFor(labels, patch)?.group;
 }
 
-export function labelsForPatch(labels: ThemePatchLabels, patch: string, lang: Lang): PatchLabels {
+export function labelsForPatch(labels: ThemePatchLabels, patch: string, lang: Lang, catalogId = ""): PatchLabels {
   const entry = entryFor(labels, patch);
+  const chinese = lang === "zh-CN" ? chineseThemePatchLabel(catalogId, patch) : undefined;
   return {
-    name: entry?.name[lang] ?? patch,
-    option: (value) => (entry && Object.prototype.hasOwnProperty.call(entry.values, value) ? entry.values[value][lang] : undefined) ?? value,
+    name: entry?.name[lang] ?? chinese?.[0] ?? patch,
+    option: (value) => (entry && Object.prototype.hasOwnProperty.call(entry.values, value) ? entry.values[value][lang] : undefined)
+      ?? (chinese?.[1] && Object.prototype.hasOwnProperty.call(chinese[1], value) ? chinese[1][value] : undefined) ?? value,
   };
 }

@@ -1,0 +1,117 @@
+// 仅用于显示；键和值必须保留官方主题中的原始拼写，不参与配置写回。
+type Entry = readonly [name: string, values?: Readonly<Record<string, string>>];
+type Table = Readonly<Record<string, Entry>>;
+const yesNo = { Yes: "是", No: "否" };
+const sound: Entry = ["声音", { Apagado: "关闭", Suave: "轻柔", Normal: "正常" }];
+const shared: Table = {
+  "Efectos al pulsar": ["按键特效"], Sonido: sound,
+  "Contenido del header": ["顶部栏内容", { Completo: "完整", "Solo indicadores": "仅状态指示", Oculto: "隐藏" }],
+  "Indicadores del header": ["顶部栏状态指示", { "Batería y hora": "电量与时间", "Solo batería": "仅电量", "Solo hora": "仅时间", Ninguno: "无" }],
+  "Contenido del footer": ["底部栏内容", { Completo: "完整", Esencial: "仅必要内容", Oculto: "隐藏" }],
+  "Estilizar Inicio": ["首页", yesNo], "Estilizar Biblioteca": ["游戏库", yesNo],
+  "Estilizar detalles del juego": ["游戏详情", yesNo], "Estilizar Ajustes": ["设置", yesNo],
+  "Estilizar Descargas": ["下载", yesNo], "Estilizar multimedia y logros": ["媒体与成就", yesNo],
+  "Estilizar logros": ["成就", yesNo], "Estilizar menú de Steam": ["Steam 菜单", yesNo],
+  "Estilizar QAM y Decky": ["快捷访问菜单与 Decky", yesNo], "Estilizar notificaciones": ["通知", yesNo],
+  "Estilizar Panel de Control": ["Panel de Control", yesNo], Secciones: ["分区", { Secciones: "分区" }],
+};
+const blur = { Desactivado: "关闭", Suave: "轻微", Medio: "中等", Alto: "强烈" };
+const tables: Readonly<Record<string, Table>> = {
+  "hooandee-loop": {
+    Trayectoria: ["排列路径", { Coverflow: "封面流", "Órbita": "轨道", Escalera: "阶梯" }],
+    "Reflejo en el suelo": ["地面倒影", { "Proyección": "投影", Espejo: "镜面", Desactivado: "关闭" }],
+    "Modo rendimiento": ["性能模式"], "Tamaño": ["大小", { Grande: "大", Normal: "正常", Compacto: "紧凑" }],
+    "Logo delante": ["前景标志", { Visible: "显示", Oculto: "隐藏" }], "Fondo completo": ["显示完整背景"],
+    "Transición del fondo": ["背景过渡", { Deriva: "漂移", Fundido: "淡入淡出", "Sin animación": "无动画" }],
+    "Color de acento": ["强调色", { "De la portada": "取自封面", "Champán": "香槟", "Ámbar": "琥珀", "Carmín": "胭脂红", "Neón": "霓虹", Lila: "丁香紫", Cobalto: "钴蓝", Cian: "青色", Jade: "翡翠", Argento: "银色" }],
+    "Sombreado de los detalles": ["详情阴影", { Activado: "开启", Desactivado: "关闭" }],
+    "Botón A en Inicio": ["首页按键", { Jugar: "A：游玩 / X：详情", "Ver juego": "A：详情 / X：游玩" }],
+    "Mostrar detalles al pulsar A": ["按 A 显示详情"], HowLongToBeat: ["HowLongToBeat 通关时长"],
+    Detalles: ["详情", { Completos: "完整", "Solo nombre y botones": "仅名称和按钮" }],
+    "Portadas no instaladas: Inicio": ["首页未安装游戏显示为灰色", yesNo],
+    "Pausar el juego en los menús": ["打开菜单时暂停游戏"],
+  },
+  "hooandee-cromo": {
+    ...shared,
+    "Ficha: tiempo de juego": ["详情：游戏时长"], "Ficha: logo": ["详情：标志"],
+    "Ficha: logros": ["详情：成就"], "Ficha: tamaño": ["详情：磁盘占用"],
+    "Ficha: descripción": ["详情：简介"], "Ficha: HLTB": ["详情：HLTB 通关时长"], "Ficha: ProtonDB": ["详情：ProtonDB"],
+    "Estilizar otras páginas y diálogos": ["其他页面与对话框"],
+    "Orden de Biblioteca": ["游戏库排序", { Alfabético: "按字母顺序", Recientes: "最近游玩", "Más jugados": "游玩最多" }],
+    "Tarjetas de Inicio": ["缩略图样式", { Automático: "方形", Vertical: "竖向" }],
+    "Pausar el juego en los menús": ["打开菜单时暂停游戏"],
+    "Animaciones de Cromo": ["Cromo 动画", { Sistema: "跟随系统", Siempre: "始终开启" }],
+    "Juegos en Inicio": ["首页游戏", { Recientes: "最近游玩", "Solo instalados": "仅已安装" }],
+    "Pestaña Instalados": ["已安装标签页", { Todos: "全部", "Solo Steam": "仅 Steam" }],
+    "Botón A en Inicio": ["首页按键", { Jugar: "A：游玩 / X：查看游戏", "Ver juego": "A：查看游戏 / X：游玩" }],
+    "Color de acento": ["强调色", { Menta: "薄荷绿", Coral: "珊瑚色", Azul: "蓝色", "Ámbar": "琥珀色", Lavanda: "薰衣草紫" }],
+  },
+  "hooandee-neon": {
+    ...shared,
+    Estilo: ["样式", { "Rótulo": "霓虹灯牌", "Retícula": "准星", Chasis: "机壳" }],
+    Acento: ["强调色", { Sirena: "警笛（蓝与红）", "Ácido": "酸性（洋红与青柠）", Ocaso: "暮色（琥珀与紫罗兰）", Jade: "翡翠（薄荷与粉红）", Tormenta: "风暴（紫罗兰与青色）", Brasa: "余烬（橙与蓝绿）", "Dragón": "巨龙（金与深红）", Glaciar: "冰川（冰蓝与白）" }],
+    "Teclado vivo": ["动态键盘"],
+  },
+  "hooandee-vapor": {
+    ...shared,
+    Estilo: ["样式", { "Plano y lacre": "蓝图与火漆", Caldera: "锅炉", "Relojería": "钟表机械" }],
+    Colores: ["配色", { "Lacre y esmalte": "火漆与珐琅", "Cobre y pátina": "铜与铜绿", "Válvula": "阀门", Imperial: "帝国" }],
+  },
+  "hooandee-terciopelo": { "Efectos al pulsar": shared["Efectos al pulsar"], Sonido: sound },
+  "hooandee-lobo-blanco": { "Efectos al pulsar": shared["Efectos al pulsar"], Sonido: sound },
+  "hooandee-eclipse": {
+    ...shared,
+    "Ahorro OLED": ["OLED 节能", { "Máximo": "最大", Normal: "均衡" }],
+    Acento: ["主题颜色", { Venus: "金星", Mercurio: "水星", Tierra: "地球", Marte: "火星", "Júpiter": "木星", Saturno: "土星", Urano: "天王星", Neptuno: "海王星", "Plutón": "冥王星" }],
+    "Planeta del horizonte": ["首页行星表面"],
+    "Oscuridad del fondo": ["首页背景暗度", { Mucha: "高", Media: "中", Ninguna: "无" }],
+    "Banner eclipsado": ["游戏详情图片上的日食效果"],
+    "Altura de los planetas": ["首页游戏高度", { Baja: "低", Media: "中", Alta: "高", "Muy alta": "最高" }],
+    "Nombres de los juegos": ["游戏名称", { "Solo el elegido": "仅选中的游戏", Todos: "全部" }],
+    "Acceso rápido": ["选择游戏时显示快捷菜单"], "Corona de foco": ["选中发光效果"],
+    Movimiento: ["动画"], "Estrellas titilantes": ["闪烁星光"], "Icono de red": ["顶部栏 Wi-Fi 图标"],
+    "Iconos del footer": ["按键样式", { Eclipse: "Eclipse", Steam: "Steam" }],
+    "Sección inferior de la Home": ["最近游戏下方的内容", { Oculta: "隐藏", Visible: "显示" }],
+    Estrellas: ["背景星光", { "Sin estrellas": "无", Pocas: "少量", Muchas: "大量" }], "Modo rendimiento": ["性能模式"],
+  },
+  "hooandee-gallery": {
+    ...shared,
+    "Color de acento": ["强调色", { Glaciar: "冰川", Champagne: "香槟", Salvia: "鼠尾草绿", "Carmesí": "深红", Rosa: "粉红", Ambrosia: "琼浆" }],
+    Apariencia: ["外观", { Oscuro: "深色", Claro: "浅色" }],
+    "Posición del nombre": ["标题位置", { Arriba: "封面上方", Abajo: "封面下方" }],
+    "Mostrar nombre del juego": ["显示游戏名称", yesNo], "Mostrar tiempo jugado": ["显示游玩时长", yesNo],
+    "Vista inicial de Detalles": ["游戏详情初始视图", { "Cinemática": "电影式", Completa: "完整" }],
+    "Profundidad del carrusel": ["轮播深度", { "2D": "2D", Sutil: "轻微", "Cover Flow": "Cover Flow" }],
+    "Flotado de portadas": ["悬浮封面", yesNo],
+    "Tamaño de galería": ["封面大小", { "Pequeño": "小", Predeterminado: "默认", Grande: "大" }],
+    "Primera tarjeta": ["首张封面", { "Hero horizontal": "横向大图", "Portada uniforme": "与其他封面一致" }],
+    "Panel de cristal de Inicio": ["首页玻璃面板", yesNo], "Mostrar noticias de Inicio": ["显示首页新闻", yesNo],
+    "Difuminado de parrilla": ["游戏库模糊效果", blur], "Difuminado de detalles": ["游戏详情模糊效果", blur],
+    "Estilo de batería": ["电池样式", { Hooandee: "Hooandee", Steam: "Steam" }],
+    "Estilo de iconos del footer": ["底部栏图标", { Hooandee: "Hooandee", Steam: "Steam" }],
+    "Estilizar Biblioteca y parrilla": ["游戏库", yesNo], "Estilizar menús y barras": ["菜单与栏位", yesNo],
+    "Modo de rendimiento": ["性能模式", yesNo],
+  },
+  "hooandee-luminous-atlas": {
+    ...shared,
+    "Posición de la parrilla": ["封面位置", { Alta: "顶部", Centro: "居中", Baja: "底部" }],
+    "Tamaño de los juegos": ["封面大小", { "Pequeño": "小", Actual: "中", Grande: "大" }],
+    "Separación entre juegos": ["游戏间距", { "Por defecto": "默认", Media: "中", Amplia: "宽" }],
+    "Forma de las portadas": ["封面形状", { "Cuadrada inclinada": "倾斜方形", Cuadrada: "方形", Rectangular: "矩形" }],
+    "Primera portada": ["首张封面方向", { Vertical: "竖向", Horizontal: "横向" }],
+    "Flotación de los juegos": ["封面悬浮动画", yesNo],
+    "Difuminado del fondo": ["背景模糊", { "Sin difuminar": "无", Suave: "轻微", Alto: "强烈" }],
+    "Partículas de luz": ["光粒子", yesNo], "Mostrar títulos": ["显示标题"],
+    "Posición del nombre": ["标题位置", { Arriba: "封面上方", Debajo: "封面下方" }],
+    "Tamaño del nombre": ["标题大小", { "Pequeño": "小", Medio: "中", Grande: "大" }], "Menú rápido": ["快捷菜单", yesNo],
+    "Estilizar configurador de mando": ["控制器配置", yesNo],
+    "Color del tema": ["主题颜色", { Original: "原始", "Ámbar tostado": "深琥珀", "Azul medianoche": "午夜蓝", Ciruela: "梅紫", Granate: "石榴红", Grafito: "石墨灰" }],
+    "Motivo del fondo": ["背景图案", { "Órbitas": "轨道", "Cartografía": "地图", Facetas: "切面", Liso: "纯色" }],
+    "Sombra inferior": ["底部阴影", { "Sin sombra": "无", Suave: "柔和", Intenso: "强烈" }],
+  },
+};
+
+export function chineseThemePatchLabel(catalogId: string, patch: string): Entry | undefined {
+  const table = Object.prototype.hasOwnProperty.call(tables, catalogId) ? tables[catalogId] : undefined;
+  return table && Object.prototype.hasOwnProperty.call(table, patch) ? table[patch] : undefined;
+}

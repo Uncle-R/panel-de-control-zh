@@ -706,7 +706,7 @@ export function ThemeDetailsModal({ themeId, closeModal }: ThemeDetailsModalProp
                       <div role="list" style={{ display: "flex", flexDirection: "column", gap: theme.space.sm }}>
                         {group.patches.map((patch) => (
                           <div key={patch.name} role="listitem">
-                            <ThemePatchControl patch={patch} labels={labelsForPatch(patchLabels, patch.name, lang)} disabled={actionsBlocked} onChange={(value) => void controller.setPatch(card.id, patch.name, value)} />
+                            <ThemePatchControl patch={patch} labels={labelsForPatch(patchLabels, patch.name, lang, themeId)} disabled={actionsBlocked} onChange={(value) => void controller.setPatch(card.id, patch.name, value)} />
                           </div>
                         ))}
                       </div>
