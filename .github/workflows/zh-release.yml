@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       revision:
-        description: '同一官方版本的中文修订号；首次发行填 0，补译依次填 1、2…'
+        description: '普通同步填 0；完整汉化且复核后才填中文修订号 1、2…'
         type: string
         default: '0'
 
@@ -81,16 +81,22 @@ jobs:
         with:
           python-version: '3.11'
       - name: 安装依赖并验证中文与回归测试
+        env:
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
         shell: bash
         run: |
           set -euo pipefail
           pnpm install --frozen-lockfile
           python -m pip install -r requirements-dev.txt
-          python scripts/sync_zh.py --advisory
+          if [[ "$RELEASE_VERSION" == *-zh.* ]]; then
+            python scripts/sync_zh.py
+          else
+            python scripts/sync_zh.py --advisory
+          fi
           python scripts/changelog_notes.py --check --allow-incomplete
           pnpm typecheck
           pnpm test:fe
-          python -m pytest tests/test_updater.py tests/test_changelog_notes.py tests/test_zh_release.py
+          python -m pytest tests/test_updater.py tests/test_changelog_notes.py tests/test_zh_release.py tests/test_sync_zh_policy.py
       - name: 构建上游电源二进制
         env:
           RYZENADJ_TAG: v0.19.0

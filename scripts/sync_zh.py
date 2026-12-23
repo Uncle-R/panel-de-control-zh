@@ -235,8 +235,11 @@ def main() -> int:
     if total_missing == 0 and not untranslated:
         print("Chinese catalog is complete and in sync with upstream.")
     if "--advisory" in sys.argv:
+        if broken or accessories[2] or ambient[2]:
+            print("::error::中文占位符不匹配，停止发行。")
+            return 1
         if total_missing or untranslated:
-            print("::warning::翻译检查仅供参考；缺译回退原文，不阻断发行。")
+            print("::warning::缺译、过期键或待核对译文不阻断普通发行；缺译回退原文。")
         return 0
     return 1 if (total_missing or untranslated) else 0
 
