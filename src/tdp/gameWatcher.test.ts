@@ -5,12 +5,14 @@ const performance = vi.hoisted(() => ({
   notify: () => undefined as void,
   unsubscribe: vi.fn(),
   read: vi.fn(),
+  readable: true,
 }));
 vi.mock("../steam/performanceRuntime", () => ({
   readSteamPerformanceProfile: (appid: number | null) => {
     performance.read(appid);
     return performance.profile;
   },
+  resolveSteamPerformanceStore: () => performance.readable ? {} : null,
   subscribeSteamPerformanceState: (notify: () => void) => {
     performance.notify = notify;
     return performance.unsubscribe;
@@ -60,6 +62,7 @@ describe("startGameWatcher", () => {
     vi.useFakeTimers();
     gameState.current = null;
     performance.profile = "global";
+    performance.readable = true;
     performance.unsubscribe.mockClear();
     performance.read.mockClear();
     setCurrentGame.mockReset();
@@ -113,6 +116,41 @@ describe("startGameWatcher", () => {
     notifyLifetime();
     await flushPromises();
     expect(syncHud).toHaveBeenCalledTimes(2);
+    stop();
+  });
+
+  it.each([
+    ["Home without Steam's store", false, null, "inactive"],
+    ["Home while Steam still points at a game", true, null, "unknown"],
+    ["a game without Steam's store", false, "101", "unknown"],
+  ] as const)("reports the profile on %s", async (_name, readable, appid, expected) => {
+    // PDC-NGZ4 (#1925): nothing running, no store, and every global TDP change refused.
+    gameState.current = appid ? game(appid, "Game A") : null;
+    performance.profile = "unknown";
+    performance.readable = readable;
+    const stop = startGameWatcher();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(setCurrentGame.mock.lastCall?.[2]).toBe(expected);
+    stop();
+  });
+
+  it("releases the closed game's profile when Steam keeps pointing at it", async () => {
+    gameState.current = game("413150", "Stardew Valley");
+    performance.profile = "game";
+    const stop = startGameWatcher();
+    await flushPromises();
+    gameState.current = null;
+    performance.profile = "unknown";
+    notifyLifetime();
+    await vi.advanceTimersByTimeAsync(8000);
+    expect(setCurrentGame.mock.lastCall).toEqual([null, null, "unknown"]);
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(setCurrentGame.mock.lastCall).toEqual([null, null, "inactive"]);
+
+    gameState.current = game("413150", "Stardew Valley");
+    notifyLifetime();
+    await flushPromises();
+    expect(setCurrentGame.mock.lastCall).toEqual(["413150", "Stardew Valley", "unknown"]);
     stop();
   });
 
