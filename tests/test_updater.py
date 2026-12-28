@@ -352,7 +352,7 @@ def test_check_survives_an_exhausted_api_quota(updater, monkeypatch, published, 
     monkeypatch.setattr(updater, "read_version", lambda: "0.100.0")
     monkeypatch.setattr(updater, "_repo_slug", lambda: "panel-de-control")
     monkeypatch.setattr(updater, "_plugin_name", lambda: "Panel de Control")
-    site = "https://github.com/Hooandee/panel-de-control/releases"
+    site = f"https://github.com/{updater._GITHUB_OWNER}/panel-de-control/releases"
     tag = f"panel-de-control-v{published}"
     asset = f"{site}/download/{tag}/Panel.de.Control.zip"
 
@@ -706,8 +706,8 @@ def _run_as(updater, monkeypatch, path):
 def test_an_older_copy_in_another_folder_stops_winning_the_next_boot(updater, monkeypatch, tmp_path):
     plugins = tmp_path / "plugins"
     order = ["Panel de Control", "panel-de-control-old"]
-    own = _installed_copy(plugins, order[0], "0.108.0")
-    old = _installed_copy(plugins, order[1], "0.81.3")
+    own = _installed_copy(plugins, order[0], "0.108.0", package="panel-de-control-zh")
+    old = _installed_copy(plugins, order[1], "0.81.3", package="panel-de-control-zh")
     assert _decky_boot(plugins, order) == "0.81.3"
 
     _run_as(updater, monkeypatch, own)
@@ -740,7 +740,7 @@ def test_only_older_installed_copies_of_the_same_plugin_are_retired(updater, mon
 def test_two_copies_of_the_same_version_keep_the_one_installed_last(updater, monkeypatch, tmp_path):
     plugins = tmp_path / "plugins"
     order = ["Panel de Control", "panel-de-control"]
-    first, second = (_installed_copy(plugins, folder, "0.119.0") for folder in order)
+    first, second = (_installed_copy(plugins, folder, "0.119.0", package="panel-de-control-zh") for folder in order)
     os.utime(first / "plugin.json", (100, 100))
     os.utime(second / "plugin.json", (200, 200))
     _run_as(updater, monkeypatch, first)
