@@ -2,6 +2,54 @@
 
 ## [0.119.1](https://github.com/Hooandee/panel-de-control/compare/panel-de-control-v0.119.0...panel-de-control-v0.119.1) (2026-12-26)
 
+### 简体中文
+
+* 在 Steam Deck 上，关闭带独立功耗限制的游戏后，主机回到你的通用限制（此前可能停留在游戏限制）。
+* 在 Steam Deck 上，开机后即可更改瓦数（此前需先打开 Steam 的性能菜单）。
+* 在 Steam Deck 上，保存高级功耗限制出错后不再妨碍再次更改。
+* 拖动功耗滑块时，总是应用你最后选择的值。
+* 更改瓦数后立刻关闭菜单或打开游戏，更改不再丢失。
+* 在 ROG Ally 上，回到自动风扇后功耗不再超过你的限制。
+* 在配 Handheld Daemon 的 ROG Ally 上，开机即应用你所选的瓦数（此前有时被忽略）。
+* 在功耗设置中，boost 显示设备接受的最低值。
+* Legion Go 2 及部分 Legion Go S 在电量 20% 或以下时禁止更改功耗；现在会给出提示，并尽快应用你的限制。
+* 若 Legion Go 拒绝更改功耗，Panel de Control 会核查此前的限制已恢复。
+* 在初代 Legion Go 上，若 Secure Boot 阻止风扇曲线，会给出提示。
+* 在 OneXPlayer 3 上，解锁功耗上限后，最大值由 45W 改为 40W，与厂商说明一致。
+* 当 Auto-TDP 未能获得额外帧率时，不再提升瓦数。
+* 在游戏内关闭 Auto-TDP 会恢复你的手动瓦数。
+* 开启 Auto-TDP 且无游戏运行时，若其他程序降低瓦数，Panel de Control 会将其恢复。
+* 更改 Auto-TDP 设置时，屏幕上显示的充电状态与功耗为当前值。
+* 在响应较慢的设备上，Panel de Control 不再卡顿数秒。
+* 以 Linux 版安装的游戏现可使用超分；Panel de Control 会将其切换到 Windows 版，你可随时切回。
+* 在仅用 Mako 做超分的游戏中，Lossless Scaling 现在也能生成帧。
+* 在保存启动选项失败的游戏中，Mako 可重新开启。
+* 若 Mako 在游戏启动选项中留下残留，移除按钮现在会清除全部内容。
+* 使用 Mako 目标 FPS 时，不再显示未启用的帧倍率。
+* 非 Steam 游戏封面重新显示 Mako 标签。
+* FSR 4 现支持《歧路旅人》（Octopath Traveler）。
+* 在《小小梦魇》中，提示说明 FSR 需要 16:9 分辨率。
+* 在 Linux 上，Sparking! ZERO、Rogue Trader 与 GTA IV 的模组在游戏更新后仍可用。
+* Luma 可在受支持的虚幻引擎游戏、《耻辱2》与《看门狗2》中重新安装。
+* Panel de Control 现可找到存放在第二张存储卡或刚更换的卡上的游戏。
+* 若游戏位于第二张存储卡，现可手动选择其可执行文件。
+* 你自行添加到 Steam、文件名含 & 等符号的游戏，现可使用 Mako、Lossless Scaling 与超分。
+* 编辑游戏启动选项时，编辑器不再在保存时卡住或丢失改动。
+* 游戏运行期间不再允许更改或移除超分，以免损坏。
+* 运行中的游戏不再妨碍对名称相似的另一游戏（如 Portal 与 Portal 2）的更改。
+* 即使 Steam 中该游戏的数据已损坏，也可更改或移除超分。
+* 在 Windows 上，即使游戏已更新，也可移除超分。
+* 当 Panel de Control 设置超分画质时，会提示在游戏内更改无效。
+* 关闭 Panel de Control HUD 也会隐藏 Steam 自带的 HUD（其有时会残留在屏幕上）。
+* HUD v2 现会提示它仅在游戏内显示。
+* 松开摇杆时若未完全回中，下载模式不再自动关闭。
+* 挂起、关机或重启时，JSAUX Pixel 面板会关闭。
+* 在搭载 Armada 的 Retroid Pocket Duo 上，下屏不再旋转。
+* 当 GitHub 限制来自你连接的请求时，检查更新不再失败。
+* 更新后，多个 Panel de Control 副本不再同时更改瓦数与风扇。
+* 其他文件夹中的旧版 Panel de Control 副本会自动关闭。
+* 诊断报告包含更多数据，便于更快定位问题。
+
 ### Español
 
 * En Steam Deck, al cerrar un juego con su propio límite de vatios, la consola vuelve a tu límite general. Antes podía quedarse con el del juego.

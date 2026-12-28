@@ -14,12 +14,14 @@ import type { Lang } from "./languages";
 import { zhCN } from "./zhCN";
 import { zhCN_UPSCALER_ADDITIONS } from "./zhCNUpscaler";
 import {zhCN_MISC_ADDITIONS } from "./zhCNMisc";
+import { zhCN_0119_ADDITIONS } from "./zhCN0119";
 import { ACCESSORIES_STRINGS_ZH_CN } from "./accessoriesZhCN";
 
 const zhCNStrings: Record<string, string> = {
   ...zhCN,
   ...zhCN_UPSCALER_ADDITIONS,
   ...zhCN_MISC_ADDITIONS,
+  ...zhCN_0119_ADDITIONS,
   ...ACCESSORIES_STRINGS_ZH_CN,
 };
 

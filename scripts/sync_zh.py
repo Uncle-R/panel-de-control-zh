@@ -199,6 +199,7 @@ def main() -> int:
             ROOT / "src" / "i18n" / "zhCN.ts",
             ROOT / "src"/ "i18n" / "zhCNUpscaler.ts",
             ROOT / "src" / "i18n" / "zhCNMisc.ts",
+            ROOT / "src" / "i18n" / "zhCN0119.ts",
 ),
         emit,
         untranslated,
