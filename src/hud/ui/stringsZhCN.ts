@@ -86,4 +86,8 @@ export const zhCN = {
   "hud2.report": "反馈问题",
   "hud2.noFps": "此系统不提供逐帧 FPS 数据，相关组件将显示为空缺标记。",
   "hud2.steamHudOn": "Steam 性能 HUD 也已开启，因此两个 HUD 会同时显示。",
+
+  "hud2.editor.bg.pick": "选择其他背景",
+  "hud2.editor.reorder.before": "向前移动",
+  "hud2.editor.reorder.after": "向后移动",
 };
