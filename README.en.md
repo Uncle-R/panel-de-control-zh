@@ -46,6 +46,10 @@ FPS you want without wasting battery. With manual TDP and a supported APU, open 
 the peak measured this session and the sustained limit at the time.
 On OneXFly F1 Pro, if RyzenAdj cannot read limits at startup, Auto-TDP uses measured
 power when Panel can identify a single APU power source.
+On a new install, Panel de Control leaves the power as it is until you pick a value. If another plugin also
+manages the TDP, it asks who should be in charge: it can turn the other one off or stop touching
+the power itself. The button to stop controlling the TDP with Panel de Control is always at the bottom of
+Power, and everything else keeps working.
 
 🌀 **Fans.** Live temperatures and RPM, and curves you draw with your finger. Over time it learns
 how hot each game runs and suggests a curve made for it.
@@ -104,6 +108,7 @@ On SteamOS, the game page shows the Proton version tested with your game build. 
 Close the game and turn on the mod. On Decky, Panel de Control downloads compatible Steam Deck Base and GitHub packages, checks the files and installs the Steam edition. If the site needs your input, select **Download** and save the archive in Downloads without extracting it. Panel de Control detects the file and continues. You can also choose an existing archive. Turning Eclipse off restores the original files while keeping Steam updates.
 On Linux, use “Add a mod” to choose a loose DLL or a ZIP, 7z or RAR archive for that game.
 If the system’s 7-Zip lacks RAR5 support, Panel uses `bsdtar` when available to read local mods.
+On Linux, “External mods” lists what the game folder holds that Panel de Control didn't install, such as Luma, ReShade or OptiScaler. **Remove** keeps a copy and **Put back** restores it. Unidentified files are only listed. If the game uses the OptiScaler from Panel de Control, remove that first.
 If the game was running when the Eclipse download finished, close it and select **Try again**. If the file changed, select it again.
 When applicable, the game-menu hint appears above Activate.
 The badge distinguishes the configured profile from the upscaler confirmed by the log. It shows the
@@ -122,8 +127,9 @@ replaced if you have left them unchanged.
 Pick an installed game to configure upscaling and frame generation. The list
 also recognizes games installed in other Steam library folders.
 On Linux, if the game folder can't be found, select **Choose .exe manually** and pick the game's executable inside its Steam library.
+On an HDR screen, games keep their HDR with any frame generator. If you prefer SDR, turn off “HDR” on the game's page.
 If part of the Lossless Scaling installation is missing, Repair keeps the game's profile.
-If you switch back to another tool's configuration, Panel saves your Lossless Scaling settings and restores them as you reactivate each game.
+Panel uses its own copy of Lossless Scaling and leaves other tools' configuration alone. It also works with Heroic and Lutris games. If another tool changes the launch options, Panel puts them back when you open the game's page.
 
 On Steam with x86-64 Proton, Panel sets up FSR 4.1.2 for supported builds of Monster Hunter: World and Digimon Story Time Stranger. In Digimon, change quality with **Home → DigimonDLSS → Mode**. In Elden Ring, import the [ERSS 6.2.0 archive](https://www.patreon.com/huutaiii/posts/erss-v6-free-for-125972766) to use FSR and frame generation offline. Press **F1** to open its settings.
 
@@ -217,6 +223,12 @@ Panel itself. Keyboard themes style Steam’s on-screen keyboard. Windows keeps 
 The other sections show what your device reports and will open up over time. In
 Themes you pick the look of Panel itself: Glass, Instrument or Editorial. If something doesn't work as
 you expected, you can send me a report from Settings.
+The installer includes PawnIO to read processor sensors.
+
+In **HUD**, enable the overlay and open the editor to pick a template, change its style or create
+your own design. You can hide it during a game with a keyboard or controller shortcut. FPS,
+frame time and 1% lows use the game's DXGI presentations. Use borderless mode to see the HUD
+in full screen.
 
 In **Settings → Updates**, you can read the release notes and install the latest version without
 losing your settings. Daily checks are optional. You decide when to install.
@@ -230,7 +242,7 @@ I test everything on the machines I have at home: **Steam Deck LCD and OLED, ROG
 ROG Xbox Ally X, Legion Go, Legion Go S, Legion Go 2 and MSI Claw 8 AI+**, and on ARM, **AYN Thor,
 AYN Odin 3, AYN Odin 2 Portal, Retroid Pocket 5, Retroid Pocket Nova and Anbernic RG Cube**.
 
-Many more have received support too: OneXFly Apex, GPD Win 5, GPD Win Mini, AOKZOE A1X, MSI Claw A8, MSI Claw 8 EX AI+,
+Many more have received support too: OneXFly Apex, GPD Win 5, GPD Win Max 3, GPD Win 4, GPD Win Mini, AOKZOE A1X, MSI Claw A8, MSI Claw 7 AI+, MSI Claw A1M, MSI Claw 8 EX AI+,
 OneXPlayer X2 Mini Pro and quite a few others, even desktop PCs, the Steam Machine and the PS5 running Linux. If
 your device isn't on the list, Panel looks at what it can control on it and shows you that.
 

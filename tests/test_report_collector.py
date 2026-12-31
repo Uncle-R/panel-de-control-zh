@@ -766,9 +766,9 @@ def test_build_bundle_keeps_the_measured_window_and_drops_the_rest():
     bundle = build_bundle(
         app="panel-de-control", categories=["ui"], text="",
         environment={}, capabilities={}, state={}, stores={}, logs=[],
-        report_ui={"surface": "steam_qam", "width": 947, "height": True, "scale": 2.0299, "panel_width": "x", "url": "y"},
+        report_ui={"surface": "steam_qam", "width": 947, "height": True, "scale": 2.0299, "panel_width": "x", "url": "y", "title_padding": 0},
     )
-    assert bundle["report_ui"] == {"surface": "steam_qam", "width": 947, "scale": 2.03}
+    assert bundle["report_ui"] == {"surface": "steam_qam", "width": 947, "scale": 2.03, "title_padding": 0}
 
 
 def test_build_bundle_keeps_only_the_known_report_surface():
@@ -890,6 +890,17 @@ def test_snapshot_keeps_amd_temperatures_per_card(tmp_path):
     assert [c["temperatures_mc"] for c in chips] == [
         {"edge": 48000}, {"edge": 53000, "junction": 76000, "mem": 72000},
     ]
+
+
+def test_snapshot_keeps_cpu_and_acpi_temperatures(tmp_path):
+    for idx, (name, values) in enumerate((("acpitz", [49000, 71000]), ("k10temp", [49125]))):
+        chip = tmp_path / "sys/class/hwmon" / f"hwmon{idx}"
+        _mk(str(chip / "name"), f"{name}\n")
+        for n, value in enumerate(values, 1):
+            _mk(str(chip / f"temp{n}_input"), str(value))
+    _mk(str(tmp_path / "sys/class/hwmon/hwmon1/temp1_label"), "Tctl\n")
+    chips = sysfs_snapshot(root=str(tmp_path))["hwmon"]
+    assert [c["temperatures_mc"] for c in chips] == [{"temp1": 49000, "temp2": 71000}, {"Tctl": 49125}]
 
 
 def test_sysfs_snapshot_captures_deck_ppt_values_and_permissions(tmp_path):
@@ -1825,11 +1836,19 @@ def test_cromo_records_the_startup_movie_and_failed_panel_glyphs(tmp_path):
         "[2026-12-21 22:12:02] SteamUI: INFO: [Cromo] startup-movie state=active /home/deck/private\n"
         "[Cromo] startup-movie state=private\n"
         "[Cromo] panel-glyph result=failed section=power\n"
-        "[Cromo] panel-glyph result=failed section=/home/deck/private\n", encoding="utf-8")
+        "[Cromo] panel-glyph result=failed section=/home/deck/private\n"
+        "[Cromo] settings-choice state=moved\n"
+        "[Cromo] settings-choice state=applied movie=private\n"
+        "[Cromo] settings-choice state=private\n"
+        "[Cromo] collection-menu result=removed name=private\n"
+        "[Cromo] collection-menu result=private\n", encoding="utf-8")
     lines = theme_diagnostic_lines(str(tmp_path))["lines"]
     assert [(line.get("steam_time"), line["event"], line["detail"]) for line in lines] == [
         ("2026-12-21 22:12:02", "startup-movie", "state=active"),
         (None, "panel-glyph", "result=failed section=power"),
+        (None, "settings-choice", "state=moved"),
+        (None, "settings-choice", "state=applied"),
+        (None, "collection-menu", "result=removed"),
     ]
 
 
@@ -2046,7 +2065,7 @@ def test_game_session_process_names_survive_redaction_and_nothing_else_does():
     session = {"t": 1796792620.0, "l": "I", "s": "upscalers", "m": "game_session", "appid": "1174180",
                "process": [{"at": 20, "reaper": True, "processes": 28,
                             "names": ["srt-bwrap", "PlayRDR2.exe", "launcher.exe", "rockstarerrorha"]}],
-               "process_last": {"at": 80, "names": ["PlayRDR2.exe", "rockstarservice"]},
+               "process_last": {"at": 80, "names": ["PlayRDR2.exe", "rockstarservice"], "shortcut_names": ["PlayRDR2.exe"]},
                "note": "unit 8C2AB9F01D"}
     bundle = {"journal": {"recent": [session], "older": [session]},
               "state": {"names": ["PlayRDR2.exe"]}}
@@ -2054,7 +2073,17 @@ def test_game_session_process_names_survive_redaction_and_nothing_else_does():
     for entries in (out["journal"]["recent"], out["journal"]["older"]):
         assert entries[0]["process"][0]["names"] == ["srt-bwrap", "PlayRDR2.exe", "launcher.exe", "rockstarerrorha"]
         assert entries[0]["process_last"]["names"] == ["PlayRDR2.exe", "rockstarservice"]
+        assert entries[0]["process_last"]["shortcut_names"] == ["PlayRDR2.exe"]
         assert entries[0]["note"] == "unit [serial]"
     assert out["state"]["names"] == ["[serial].exe"]
     leaked = {"journal": {"recent": [{"process": [{"names": ["C:\\users\\8C2AB9F01D\\a.exe", "SN 8C2AB9F01D"]}]}]}}
     assert "8C2AB9F01D" not in json.dumps(redact_obj(leaked))
+
+
+def test_theme_launch_tells_a_game_still_starting_from_one_running_or_closed_by_the_player(tmp_path):
+    results = ("requested", "sent", "starting", "running", "quit", "private")
+    (tmp_path / "webhelper_js.txt").write_text(
+        "".join(f"[Cromo] launch type=steam from=home result={result} ms=1229\n" for result in results), encoding="utf-8")
+    lines = theme_diagnostic_lines(str(tmp_path))["lines"]
+    assert [line["detail"] for line in lines] == [
+        f"type=steam from=home result={result} ms=1229" for result in results[:-1]]

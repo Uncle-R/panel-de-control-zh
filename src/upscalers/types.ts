@@ -36,7 +36,9 @@ export interface UpscalerJob {
   automatic?: AutomaticUpscalerJob;
   leftover?: { removed_overrides: string[]; removed_args: string[]; env: Record<string, string | null> };
   result?: {
-    overrides?: string[]; args?: string[]; kept?: string[]; launcher?: "heroic" | "lutris" | "portproton";
+    /** A rollback found the game's files changed and left the new upscaler in place. */
+    kept_current?: boolean;
+    overrides?: string[]; args?: string[]; kept?: string[]; failed?: string[]; launcher?: "heroic" | "lutris" | "portproton";
     removed_overrides?: string[]; removed_args?: string[]; env?: Record<string, string | null>;
     /** Panel's own launch wrappers (the anti-cheat launcher swap a mod needs), placed before %command%. */
     wrappers?: string[];
@@ -231,6 +233,7 @@ export interface GameDetail {
   history: HistoryEntry[];
   recipe: boolean;
   foreign_backup?: { at: number } | null;
+  external_mods?: ExternalMods | null;
   recipe_info?: RecipeInfo | null;
   fg_note?: "reflexOff" | null;
   launcher?: "heroic" | "lutris" | "portproton" | null;
@@ -242,6 +245,14 @@ export interface GameDetail {
   mod_download?: string | null;
   eclipse?: { url: string; state: "off" | "active" | "changed"; older: boolean; direct?: boolean } | null;
   mhgu_recomp?: MhguRecompState | null;
+}
+
+export interface ExternalMods {
+  found: { id: string; name: string; removable: boolean }[];
+  /** Set aside earlier, newest first; their files can be put back. */
+  saved: { id: string; copy: string; name: string; at: number; restorable: boolean }[];
+  /** Panel's own injector is installed and may be loading them. */
+  locked: boolean;
 }
 
 export type MhguRecompState =

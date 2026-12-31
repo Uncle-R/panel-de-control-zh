@@ -87,7 +87,7 @@ export const acknowledgeThemeInstallRollback = callable<[transaction: string], u
   "acknowledge_theme_install_rollback",
 );
 export const getSteamClassMap = callable<[], unknown>("get_steam_class_map");
-export const getThemeClassMapReload = callable<[], unknown>("get_theme_class_map_reload");
+export const getThemeClassMapReload = callable<[bundler: string], unknown>("get_theme_class_map_reload");
 export const acknowledgeThemeClassMapReload = callable<[], unknown>("acknowledge_theme_class_map_reload");
 export const recordSteamClassBridge = callable<[report: Record<string, unknown>], boolean>(
   "record_steam_class_bridge",
@@ -519,6 +519,25 @@ export interface GamePowerOwnerResult extends GamePowerOwnerState {
   detail?: string | null;
 }
 export const getGamePowerOwner = callable<[], GamePowerOwnerState>("get_game_power_owner");
+export interface SteamTdpSync {
+  active: boolean;
+  appid: string | null;
+  /** Null while Panel picks the power by itself. */
+  watts: number | null;
+  max: number | null;
+  /** Panel manages no power now: Steam's slider goes back to how Panel found it. */
+  release: boolean;
+  /** The game's own profile in Panel, when it came from an edit in Steam's. */
+  steams_profile: Record<string, unknown> | null;
+}
+export const leaveSteamGameProfile = callable<[appid: string, keep: boolean, seen: unknown], boolean>("leave_steam_game_profile");
+export const getSteamTdpSync = callable<[], SteamTdpSync>("get_steam_tdp_sync");
+export const adoptSteamTdp = callable<[watts: number | null, contextAppid: string | null, gameOnly: boolean | null, age_s: number, left_behind: boolean], { ok: boolean; detail?: string; scope?: TdpScope }>("adopt_steam_tdp");
+/** How Steam's TDP slider was before Panel moved it, for each set of Steam settings. */
+export const getSteamSliderLoans = callable<[], Record<string, unknown>>("get_steam_slider_loans");
+export const keepSteamSliderLoans = callable<[loans: object], boolean>("keep_steam_slider_loans");
+export const prepareSteamTdpRelease = callable<[steam_max?: number, steam_watts?: number], boolean>("prepare_steam_tdp_release");
+export const restoreTdpAfterSteamSync = callable<[steam_limited?: boolean, steam_max?: number], { ok: boolean }>("restore_tdp_after_steam_sync");
 const requestGamePowerOwner = callable<[appid: string, owner: GamePowerOwner, expected_revision: number, steam_settings?: Record<string, number | boolean>], GamePowerOwnerResult>("set_game_power_owner");
 const requestGameSteamSetting = callable<[appid: string, expected_revision: number, id: string, value: number | boolean], GamePowerOwnerResult>("update_game_steam_setting");
 export async function setGamePowerOwner(...args: Parameters<typeof requestGamePowerOwner>): Promise<GamePowerOwnerResult> {
@@ -614,14 +633,14 @@ export const setAutoTdpConfig = callable<[
 export const setUiActive = callable<[enabled: boolean], boolean>("set_ui_active");
 
 // ---- TDP control / conflict take-over -------------------------------------
-// System-daemon conflicts live in the backend; SDTDP is detected on the frontend
-// via Decky's plugin list (see tdp/deckyPlugins.ts).
+// The backend finds both the system daemons and the plugins that manage the TDP.
 export const getTdpConflict =
   callable<[], {
     hhd_present: boolean;
     hhd_managing: boolean;
     powerstation_active: boolean;
     steamos_manager_active?: boolean | null;
+    plugins?: string[];
   }>("get_tdp_conflict");
 // Hand HHD's TDP module over to us (reversible; saves its previous value).
 export const takeTdpControl =
@@ -1624,14 +1643,14 @@ export const getUpscalerLive = callable<[appid: string], {
 }>("get_upscaler_live");
 /** The frame generation model an lsfg-vk profile runs; profiles saved before lsfg-vk 2.1 ran LSFG 3.1. */
 export type LsfgModel = "lsfg-4.0" | "lsfg-3.1";
-export interface LsfgProfile { name: string; multiplier: 2 | 3 | 4 | 5 | 6; flow_scale: number; flow_manual?: boolean; manual_scale?: number | null; performance: boolean; model?: LsfgModel }
+export interface LsfgProfile { name: string; multiplier: 2 | 3 | 4 | 5 | 6; flow_scale: number; flow_manual?: boolean; manual_scale?: number | null; performance: boolean; model?: LsfgModel; /** Whether the game may show its HDR; on unless it says otherwise. */ hdr?: boolean }
 export interface EngineUpdate { state: "current" | "available" | "updated" | "deferred" | "failed" | "unmanaged"; version: string; available?: string; blocker?: string; code?: string }
 export const refreshFrameGenEngine = callable<[engine: "mako" | "mako5" | "lsfg", apply?: boolean], EngineUpdate>("refresh_framegen_engine");
-export interface LsfgStatus { arm?: boolean; unavailable?: string | null; version?: string | null; installed: boolean; foreign: boolean; foreign_backup?: boolean; cleared?: string[]; pending_clear?: string[]; lossless: boolean; dll: string | null; /** lsfg-vk.dll carries LSFG 4.0. */ lsfg4?: boolean; profiles: Record<string, LsfgProfile>; saved_profiles?: Record<string, LsfgProfile> }
-export const confirmLsfgClear = callable<[appid: string], boolean>("confirm_lsfg_clear");
-export const adoptForeignLsfg = callable<[], LsfgStatus>("adopt_foreign_lsfg");
+export interface LsfgStatus { arm?: boolean; unavailable?: string | null; version?: string | null; installed: boolean; foreign_backup?: boolean; cleared?: string[]; pending_clear?: string[]; lossless: boolean; dll: string | null; /** lsfg-vk.dll carries LSFG 4.0. */ lsfg4?: boolean; profiles: Record<string, LsfgProfile>; saved_profiles?: Record<string, LsfgProfile>; /** Games whose launch options an earlier Panel wrote, with the variables they need now. */ outdated_launch?: Record<string, Record<string, string>> }
 export const restoreForeignLsfg = callable<[], LsfgStatus>("restore_foreign_lsfg");
 export const adoptForeignUpscaler = callable<[appid: string], { moved: string[] }>("adopt_foreign_upscaler");
+export const removeExternalUpscalerMod = callable<[appid: string, modId: string], { id: string; removed: string[] }>("remove_external_upscaler_mod");
+export const restoreExternalUpscalerMod = callable<[appid: string, copy: string], { id: string }>("restore_external_upscaler_mod");
 export const restoreForeignUpscaler = callable<[appid: string], { restored: string[] }>("restore_foreign_upscaler");
 export const getLsfgStatus = callable<[], LsfgStatus>("get_lsfg_status");
 export const installLsfg = callable<[], LsfgStatus>("install_lsfg");
@@ -1639,7 +1658,7 @@ export const installLsfg = callable<[], LsfgStatus>("install_lsfg");
 export const setLsfgGame = callable<[appid: string, config: Partial<LsfgProfile> | null], { env: Record<string, string>; profile: LsfgProfile | null; running?: boolean }>("set_lsfg_game");
 export type MakoFgMode = "quality" | "balanced" | "performance" | "extra-performance";
 export interface MakoProfile { enabled?: boolean; engine?: 4 | 5; lsfg4?: boolean; fg_mode?: MakoFgMode; flow_scale?: number; scaling_enabled?: boolean; scaling_factor?: number; scaling_sharpness?: number; shaders_enabled?: boolean; shader_effect?: "vibrance" | "clarity" | "sepia" | "monochrome"; hdr?: boolean; name?: string; mode: "fixed" | "adaptive"; multiplier: 2 | 3 | 4 | 5; target_fps: number; max_multiplier: 2 | 3 | 4 | 5; flow: "quality" | "balanced" | "performance" | "fastest" | "manual"; performance: boolean }
-export interface MakoStatus { scaler_transition_pending?: boolean; spatial_ready?: boolean; installed: boolean; ready: boolean; supported: boolean; reason: string | null; dll: boolean; foreign: boolean; display_hdr?: boolean; foreign_hdr?: boolean; foreign_hdr_source?: "wrapper" | "launcher_conf" | null; version: string | null; v5?: { installed: boolean; ready: boolean; shaders_ready?: boolean; reason: string | null; version: string | null; lsfg4?: Lossless4Readiness }; profiles: Record<string, MakoProfile>; lsfg4_games?: string[]; mako4_games?: string[]; /** Scaling-only games an earlier Panel saved with launch options that shut lsfg-vk out. */ lossless_blocked?: string[]; /** Mako 4.6 can still read LSFG 3.1 from the installed Lossless.dll; only when asked for. */ dll_compatible?: boolean | null }
+export interface MakoStatus { /** Games whose launch options point to something that is no longer there. */ broken?: string[]; profile_games?: Record<string, string>; scaler_transition_pending?: boolean; spatial_ready?: boolean; installed: boolean; ready: boolean; supported: boolean; reason: string | null; dll: boolean; foreign: boolean; display_hdr?: boolean; foreign_hdr?: boolean; foreign_hdr_source?: "wrapper" | "launcher_conf" | null; version: string | null; v5?: { installed: boolean; ready: boolean; shaders_ready?: boolean; reason: string | null; version: string | null; lsfg4?: Lossless4Readiness }; profiles: Record<string, MakoProfile>; lsfg4_games?: string[]; mako4_games?: string[]; /** Scaling-only games an earlier Panel saved with launch options that shut lsfg-vk out. */ lossless_blocked?: string[]; /** Mako 4.6 can still read LSFG 3.1 from the installed Lossless.dll; only when asked for. */ dll_compatible?: boolean | null }
 /** Whether the user's Lossless.dll carries LSFG 4.0 for the installed MAKO 5 line; only filled when asked for. */
 export interface Lossless4Readiness { ready: boolean; reason: "mako_arch" | "mako_not_installed" | "mako_update" | "mako_dll_missing" | "mako_lsfg4_unavailable" | "mako_unchecked" | null; branch_advice: string | null }
 /** `check` inspects Lossless.dll for one line: "lsfg4" (LSFG 4.0 on Mako 5) or "mako4" (Mako 4.6). */
@@ -1657,7 +1676,7 @@ export type UpscalerKey = "menu" | "fg" | "fps" | "fps_style";
 export const pressUpscalerKey = callable<[appid: string, action: UpscalerKey], { pressed: string }>("press_upscaler_key");
 export const captureUpscalerFrame = callable<[appid: string], import("./upscalers/CompareView").Shot>("capture_upscaler_frame");
 export const verifyUpscaler = callable<[appid: string], VerifyResult>("verify_upscaler");
-export const getUpscalersJob = callable<[], UpscalerJob | null>("get_upscalers_job");
+export const getUpscalersJob = callable<[jobId?: string], UpscalerJob | null>("get_upscalers_job");
 export const cancelUpscalersJob = callable<[], UpscalerJob | null>("cancel_upscalers_job");
 // A theme's menus over the running game freeze it meanwhile (py_modules/game_freeze.py).
 export const pauseThemeGame = callable<[appid: string, ms: number], boolean>("pause_theme_game");

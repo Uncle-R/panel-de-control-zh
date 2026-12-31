@@ -99,11 +99,6 @@ export const zhCN_UPSCALER_ADDITIONS: Record<string, string> = {
   "up.recipe.windowsComponentsTool": "游戏中缺少 Visual C++ 2022，且无法自动安装。请安装 protontricks 后重试",
 
   // Mako
-  "up.mako.foreign": "此游戏使用的是 Mako 插件的那套配置，与 Panel de Control 不兼容。",
-  "up.mako.foreignHdr": "此游戏的 HDR 来自该插件。",
-  "up.mako.usePanel": "改用 Panel de Control",
-  "up.mako.hdr": "HDR",
-"up.mako.hdrHint": "通过 Mako 显示游戏的 HDR。若显示异常，请将其关闭。",
   "up.mako.shaders": "Mako 视觉效果",
   "up.mako.shadersHint": "重启游戏后生效视觉效果。",
   "up.mako.shadersCloseGame": "请关闭游戏以准备视觉效果。",
