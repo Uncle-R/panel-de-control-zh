@@ -9,13 +9,8 @@
     "watch": "rollup -c -w",
     "typecheck": "tsc --noEmit",
     "test:fe": "vitest run",
-<<<<<<< HEAD
     "test:i18n": "vitest run src/i18n/catalog.test.ts src/i18n/detect.test.ts src/glossary/data.test.ts src/glossary/zhCN.test.ts src/updater/editorial.test.ts src/updater/releaseNotes.test.ts src/updater/italian.test.ts src/updater/german.test.ts src/updater/brazilianPortuguese.test.ts src/updater/french.test.ts",
-    "build:windows-theme-host": "rollup -c windows/theme-host/rollup.config.mjs"
-=======
-    "test:i18n": "vitest run src/i18n/catalog.test.ts src/i18n/detect.test.ts src/glossary/data.test.ts src/updater/editorial.test.ts src/updater/releaseNotes.test.ts src/updater/italian.test.ts src/updater/german.test.ts src/updater/brazilianPortuguese.test.ts src/updater/french.test.ts",
     "build:windows-theme-host": "rollup -c windows/theme-host/rollup.config.mjs && tsc --noEmit -p windows/hud-host/tsconfig.json && node windows/hud-host/build.mjs"
->>>>>>> 5759e0ebffb9b54c8802932b09967e0105b614f3
   },
   "author": "Hooandee",
   "license": "GPL-3.0-only",
