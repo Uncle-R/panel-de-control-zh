@@ -80,14 +80,11 @@ export const zhCN = {
   "hud2.design.lofi": "纸张",
   "hud2.design.cupertino": "小组件",
   "hud2.design.material": "色调",
+  "hud2.noGame": "HUD 只在游戏中显示。启动游戏并关闭此菜单即可查看。",
   "hud2.noOverlay": "此 Steam 版本无法在游戏上方绘制叠加层。经典 HUD 仍可使用。",
   "hud2.noGlobals": "Decky 未绘制全局组件，因此 HUD 无法显示。更新 Decky Loader 即可解决。",
   "hud2.useClassic": "使用经典 HUD",
   "hud2.report": "反馈问题",
   "hud2.noFps": "此系统不提供逐帧 FPS 数据，相关组件将显示为空缺标记。",
   "hud2.steamHudOn": "Steam 性能 HUD 也已开启，因此两个 HUD 会同时显示。",
-
-  "hud2.editor.bg.pick": "选择其他背景",
-  "hud2.editor.reorder.before": "向前移动",
-  "hud2.editor.reorder.after": "向后移动",
 };
